@@ -1,613 +1,232 @@
 <!DOCTYPE html>
-
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Sell an Item | CampusCart</title>
-
     <link rel="stylesheet" href="css/style.css">
-
 </head>
-
 
 <body>
 
-
     <!-- NAVBAR (dynamic via app.js) -->
-
     <nav class="navbar">
-
         <div class="container nav-container"></div>
-
     </nav>
 
-
-
     <!-- ================= PAGE HEADER ================= -->
-
     <section class="sell-header">
-
         <div class="container">
-
-            <span class="section-label">
-                SELL ON CAMPUS
-            </span>
-
-            <h1>
-                Turn Your Unused Items<br>
-                Into <span>Cash</span>
-            </h1>
-
-            <p>
-                List your textbooks, electronics, lab equipment
-                and other useful items for fellow students.
-            </p>
-
+            <span class="section-label">SELL ON CAMPUS</span>
+            <h1>Pass on what you've <span>outgrown</span>.</h1>
+            <p>List your textbooks, electronics, lab equipment, or hostel essentials for fellow students.</p>
         </div>
-
     </section>
 
-
-
     <!-- ================= SELL FORM ================= -->
-
     <main class="sell-page">
-
         <div class="container">
-
             <div class="sell-layout">
 
-
                 <!-- FORM -->
-
                 <div class="sell-form-card">
-
                     <div class="form-heading">
-
-                        <h2>
-                            Create a Listing
-                        </h2>
-
-                        <p>
-                            Provide the details of the item
-                            you want to sell.
-                        </p>
-
+                        <h2>Create a Listing</h2>
+                        <p>Share clear details and a real photo so students know what to expect.</p>
                     </div>
 
-
-
-                    <div id="sellAuthWarning" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:14px; border-radius:10px; margin-bottom:16px;"></div>
+                    <div id="sellAuthWarning" style="display:none; background:#FFF1F2; border:1px solid #FECDD3; color:#9F1239; padding:14px; border-radius:10px; margin-bottom:18px;"></div>
 
                     <form id="sellForm">
 
-
                         <!-- PRODUCT NAME -->
-
                         <div class="form-group">
-
-                            <label for="productName">
-                                Item Name
-                            </label>
-
-                            <input type="text" id="productName" placeholder="e.g. Engineering Mathematics Book"
-                                required>
-
+                            <label for="productName">Item Name</label>
+                            <input type="text" id="productName" placeholder="e.g. Engineering Mathematics Book" required>
                         </div>
 
-
-
-                        <!-- CATEGORY -->
-
+                        <!-- CATEGORY + CONDITION -->
                         <div class="form-row">
-
                             <div class="form-group">
-
-                                <label for="productCategory">
-                                    Category
-                                </label>
-
+                                <label for="productCategory">Category</label>
                                 <select id="productCategory" required>
-
-                                    <option value="">
-                                        Select category
-                                    </option>
-
-                                    <option value="books">
-                                        Books
-                                    </option>
-
-                                    <option value="electronics">
-                                        Electronics
-                                    </option>
-
-                                    <option value="lab">
-                                        Lab Equipment
-                                    </option>
-
-                                    <option value="stationery">
-                                        Stationery
-                                    </option>
-
-                                    <option value="hostel">
-                                        Hostel
-                                    </option>
-
-                                    <option value="accessories">
-                                        Accessories
-                                    </option>
-
+                                    <option value="">Select category</option>
+                                    <option value="books">Books</option>
+                                    <option value="electronics">Electronics</option>
+                                    <option value="lab">Lab Equipment</option>
+                                    <option value="stationery">Stationery</option>
+                                    <option value="hostel">Hostel</option>
+                                    <option value="accessories">Accessories</option>
                                 </select>
-
                             </div>
-
-
-
-                            <!-- CONDITION -->
 
                             <div class="form-group">
-
-                                <label for="productCondition">
-                                    Condition
-                                </label>
-
+                                <label for="productCondition">Condition</label>
                                 <select id="productCondition" required>
-
-                                    <option value="">
-                                        Select condition
-                                    </option>
-
-                                    <option value="new">
-                                        New
-                                    </option>
-
-                                    <option value="good">
-                                        Good
-                                    </option>
-
-                                    <option value="used">
-                                        Used
-                                    </option>
-
+                                    <option value="">Select condition</option>
+                                    <option value="new">New</option>
+                                    <option value="good">Good</option>
+                                    <option value="used">Used</option>
                                 </select>
-
                             </div>
-
                         </div>
-
-
 
                         <!-- PRICE -->
-
                         <div class="form-group">
-
-                            <label for="productPrice">
-                                Price
-                            </label>
-
+                            <label for="productPrice">Price</label>
                             <div class="price-input">
-
-                                <span>
-                                    ₹
-                                </span>
-
+                                <span>₹</span>
                                 <input type="number" id="productPrice" placeholder="Enter price" min="1" required>
-
                             </div>
-
                         </div>
-
-
 
                         <!-- DESCRIPTION -->
-
                         <div class="form-group">
-
-                            <label for="productDescription">
-                                Description
-                            </label>
-
-                            <textarea id="productDescription" rows="6"
-                                placeholder="Describe the condition, usage, accessories included, etc."
-                                required></textarea>
-
+                            <label for="productDescription">Description</label>
+                            <textarea id="productDescription" rows="5" placeholder="Describe the condition, usage, edition, or accessories included." required></textarea>
                         </div>
-
-
 
                         <!-- LOCATION -->
-
                         <div class="form-group">
-
-                            <label for="productLocation">
-                                Preferred Meeting Location
-                            </label>
-
+                            <label for="productLocation">Preferred Meeting Location</label>
                             <select id="productLocation" required>
-
-                                <option value="">
-                                    Select location
-                                </option>
-
-                                <option value="college">
-                                    College Campus
-                                </option>
-
-                                <option value="library">
-                                    College Library
-                                </option>
-
-                                <option value="canteen">
-                                    College Canteen
-                                </option>
-
-                                <option value="hostel">
-                                    Hostel Area
-                                </option>
-
+                                <option value="">Select location</option>
+                                <option value="college">College Campus</option>
+                                <option value="library">College Library</option>
+                                <option value="canteen">College Canteen</option>
+                                <option value="hostel">Hostel Area</option>
                             </select>
-
                         </div>
-
-
 
                         <!-- IMAGE -->
-
                         <div class="form-group">
-
-                            <label for="productImage">
-                                Product Image
-                            </label>
-
+                            <label for="productImage">Product Image</label>
                             <div class="image-upload">
-
                                 <div class="upload-icon">
-
-                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#6366f1"
-                                        stroke-width="1.5">
-
+                                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                                         <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-
                                         <circle cx="8.5" cy="8.5" r="1.5"></circle>
-
                                         <polyline points="21 15 16 10 5 21"></polyline>
-
                                     </svg>
-
                                 </div>
-
-                                <p>
-                                    Click to upload an image
-                                </p>
-
-                                <span>
-                                    JPG, PNG up to 5MB
-                                </span>
-
+                                <p>Click to upload a photo</p>
+                                <span>JPG or PNG up to 5MB</span>
                                 <input type="file" id="productImage" accept="image/*">
-
                             </div>
 
-
-                            <div id="imagePreviewContainer"
-                                style="display: none; margin-top: 12px; text-align: center;">
-
-                                <img id="imagePreview"
-                                    style="max-height: 180px; border-radius: 10px; border: 2px solid #6366f1;"
-                                    alt="Uploaded Preview">
-
+                            <div id="imagePreviewContainer" style="display: none; margin-top: 14px; text-align: center;">
+                                <img id="imagePreview" style="max-height: 200px; margin: 0 auto; border-radius: 10px; border: 1px solid var(--border-strong);" alt="Uploaded Preview">
                             </div>
-
                         </div>
-
-
 
                         <!-- TERMS -->
-
                         <div class="sell-checkbox">
-
                             <input type="checkbox" id="sellerAgreement" required>
-
                             <label for="sellerAgreement">
-
-                                I confirm that this item belongs
-                                to me and the information provided
-                                is accurate.
-
+                                I confirm that this item belongs to me and the information provided is accurate.
                             </label>
-
                         </div>
 
-
-
                         <!-- MESSAGE -->
-
                         <div id="sellMessage" class="form-message"></div>
 
-
-
                         <!-- SUBMIT -->
-
                         <button type="submit" class="btn btn-primary sell-submit">
                             List Item for Sale
                         </button>
 
-
                     </form>
-
                 </div>
 
-
-
                 <!-- SIDEBAR -->
-
                 <aside class="sell-sidebar">
-
-
-                    <!-- TIPS -->
-
                     <div class="sell-info-card">
-
                         <div class="sell-info-icon">
-
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f59e0b"
-                                stroke-width="2">
-
-                                <circle cx="12" cy="12" r="10" />
-
-                                <line x1="12" y1="8" x2="12" y2="12" />
-
-                                <line x1="12" y1="16" x2="12.01" y2="16" />
-
-                            </svg>
-
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                         </div>
-
-                        <h3>
-                            Tips for a Great Listing
-                        </h3>
-
+                        <h3>Tips for a quick sale</h3>
                         <ul>
-
-                            <li>
-                                Use a clear product name
-                            </li>
-
-                            <li>
-                                Mention the actual condition
-                            </li>
-
-                            <li>
-                                Add an honest description
-                            </li>
-
-                            <li>
-                                Set a reasonable price
-                            </li>
-
-                            <li>
-                                Upload a clear photo
-                            </li>
-
+                            <li>Use the exact name or book edition</li>
+                            <li>Be upfront about wear or missing parts</li>
+                            <li>Price fairly for student budgets</li>
+                            <li>Upload a clear photo in good light</li>
                         </ul>
-
                     </div>
-
-
-
-                    <!-- SAFETY -->
 
                     <div class="sell-info-card safety-card">
-
                         <div class="sell-info-icon">
-
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10b981"
-                                stroke-width="2">
-
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-
-                            </svg>
-
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                         </div>
-
-                        <h3>
-                            Stay Safe
-                        </h3>
-
-                        <p>
-                            Always meet buyers in a public
-                            campus location and verify the
-                            payment before handing over the item.
-                        </p>
-
+                        <h3>Meet safely on campus</h3>
+                        <p>Meet buyers in public campus spots like the library or canteen and confirm payment before handing over your item.</p>
                     </div>
-
-
-
-                    <!-- PROCESS -->
 
                     <div class="sell-info-card">
-
-                        <div class="sell-info-icon">
-
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6366f1"
-                                stroke-width="2">
-
-                                <line x1="12" y1="2" x2="12" y2="6" />
-
-                                <line x1="12" y1="18" x2="12" y2="22" />
-
-                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76" />
-
-                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07" />
-
-                                <line x1="2" y1="12" x2="6" y2="12" />
-
-                                <line x1="18" y1="12" x2="22" y2="12" />
-
-                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24" />
-
-                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93" />
-
-                            </svg>
-
-                        </div>
-
-                        <h3>
-                            What Happens Next?
-                        </h3>
-
-
+                        <h3>What happens next</h3>
                         <div class="mini-step">
-
                             <strong>1</strong>
-
-                            <span>
-                                Your listing is published
-                            </span>
-
+                            <span>Your listing goes live immediately</span>
                         </div>
-
-
                         <div class="mini-step">
-
                             <strong>2</strong>
-
-                            <span>
-                                Students discover your item
-                            </span>
-
+                            <span>Students find it via search or category</span>
                         </div>
-
-
                         <div class="mini-step">
-
                             <strong>3</strong>
-
-                            <span>
-                                Interested students contact you
-                            </span>
-
+                            <span>Interested buyers message you in CampusChat</span>
                         </div>
-
-
                     </div>
-
-
                 </aside>
 
             </div>
-
         </div>
-
     </main>
 
-
-
     <!-- ================= FOOTER ================= -->
-
     <footer class="footer">
-
         <div class="container">
-
             <div class="footer-content">
-
-
                 <div>
-
-                    <h2>
-                        Campus<span>Cart</span>
-                    </h2>
-
-                    <p>
-                        Buy. Sell. Exchange.
-                        Right on Campus.
-                    </p>
-
+                    <h2>Campus<span>Cart</span></h2>
+                    <p>Useful things. Better prices. Right on campus.</p>
                 </div>
-
-
 
                 <div class="footer-links">
-
-                    <a href="home.html">
-                        Home
-                    </a>
-
-                    <a href="products.html">
-                        Browse
-                    </a>
-
-                    <a href="register.html">
-                        Register
-                    </a>
-
-                    <a href="login.html">
-                        Login
-                    </a>
-
+                    <a href="home.html">Home</a>
+                    <a href="products.html">Browse</a>
+                    <a href="register.html">Register</a>
+                    <a href="login.html">Login</a>
                 </div>
-
-
             </div>
-
 
             <div class="footer-bottom">
-
-                <p>
-                    © 2026 CampusCart.
-                    Student Marketplace Prototype.
-                </p>
-
+                <p>© 2026 CampusCart. Built for students.</p>
             </div>
-
         </div>
-
     </footer>
-
-
 
     <script src="js/app.js"></script>
 
-
     <script>
-
-        const sellForm =
-            document.getElementById("sellForm");
-
-        const fileInput =
-            document.getElementById("productImage");
-
+        const sellForm = document.getElementById("sellForm");
+        const fileInput = document.getElementById("productImage");
         let uploadedImageData = "";
 
-        // Check login state
         const currentUser = window.CampusCart.getUser ? window.CampusCart.getUser() : { isLoggedIn: false };
         if (!currentUser.isLoggedIn) {
             const warning = document.getElementById("sellAuthWarning");
             if (warning) {
                 warning.style.display = "block";
-                warning.innerHTML = `⚠️ <strong>You are not logged in.</strong> Please <a href="login.html?redirect=sell.html" style="color:#b91c1c; text-decoration:underline; font-weight:600;">log in to your account</a> so your item can be published and buyers can message you!`;
+                warning.innerHTML = `<strong>You are not logged in.</strong> Please <a href="login.html?redirect=sell.html" style="color:#9F1239; text-decoration:underline; font-weight:700;">log in to your account</a> so your item can be published and buyers can message you.`;
             }
         }
 
-
         if (fileInput) {
-
             fileInput.addEventListener("change", function () {
-
                 const file = this.files[0];
-
                 if (file) {
-
-                    const reader =
-                        new FileReader();
-
-
+                    const reader = new FileReader();
                     reader.onload = function (e) {
                         const img = new Image();
                         img.onload = function () {
@@ -639,189 +258,87 @@
                         };
                         img.src = e.target.result;
                     };
-
-
                     reader.readAsDataURL(file);
-
                 }
-
             });
-
         }
 
+        sellForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
 
-        sellForm.addEventListener(
-            "submit",
-            async function (event) {
+            const name = document.getElementById("productName").value.trim();
+            const category = document.getElementById("productCategory").value;
+            const condition = document.getElementById("productCondition").value;
+            const price = document.getElementById("productPrice").value;
+            const description = document.getElementById("productDescription").value.trim();
+            const location = document.getElementById("productLocation").value;
+            const message = document.getElementById("sellMessage");
 
-                event.preventDefault();
-
-
-                const name =
-                    document
-                        .getElementById("productName")
-                        .value
-                        .trim();
-
-
-                const category =
-                    document
-                        .getElementById("productCategory")
-                        .value;
-
-
-                const condition =
-                    document
-                        .getElementById("productCondition")
-                        .value;
-
-
-                const price =
-                    document
-                        .getElementById("productPrice")
-                        .value;
-
-
-                const description =
-                    document
-                        .getElementById("productDescription")
-                        .value
-                        .trim();
-
-
-                const location =
-                    document
-                        .getElementById("productLocation")
-                        .value;
-
-
-                const message =
-                    document.getElementById(
-                        "sellMessage"
-                    );
-
-
-                if (
-                    !name ||
-                    !category ||
-                    !condition ||
-                    !price ||
-                    !description ||
-                    !location
-                ) {
-
-                    message.textContent =
-                        "Please fill in all required fields.";
-
-                    message.className =
-                        "form-message error";
-
-                    return;
-
-                }
-
-
-                const user =
-                    window.CampusCart.getUser();
-
-                if (!user || !user.isLoggedIn || !user.email) {
-                    message.textContent =
-                        "Please log in first so buyers can reach you to buy this item!";
-                    message.className =
-                        "form-message error";
-                    setTimeout(() => {
-                        window.location.href = "login.html?redirect=sell.html";
-                    }, 1400);
-                    return;
-                }
-
-                try {
-
-                    const res =
-                        await fetch(
-                            '/api/products',
-                            {
-
-                                method: 'POST',
-
-                                headers: {
-                                    'Content-Type':
-                                        'application/json'
-                                },
-
-                                body:
-                                    JSON.stringify({
-
-                                        name,
-                                        category,
-                                        condition,
-                                        price,
-                                        description,
-                                        location,
-
-                                        imageUrl:
-                                            uploadedImageData ||
-                                            "images/engineering_math_book.jpg",
-
-                                        sellerName:
-                                            user.name ||
-                                            "Campus Student",
-
-                                        sellerEmail:
-                                            user.email.toLowerCase().trim()
-
-                                    })
-
-                            }
-                        );
-
-
-                    let data = null;
-                    try {
-                        data = await res.json();
-                    } catch (e) {
-                        // Response was not JSON
-                    }
-
-                    if (res.ok && data && data.success) {
-                        message.textContent =
-                            "✓ Your item & uploaded image have been listed in MongoDB!";
-                        message.className =
-                            "form-message success";
-
-                        sellForm.reset();
-                        const previewContainer = document.getElementById("imagePreviewContainer");
-                        if (previewContainer) previewContainer.style.display = "none";
-                        uploadedImageData = "";
-
-                        setTimeout(() => {
-                            window.location.href = "products.html";
-                        }, 1000);
-                    } else if (res.status === 413) {
-                        message.textContent = "Image is too large. Please select a smaller image.";
-                        message.className = "form-message error";
-                    } else {
-                        message.textContent =
-                            (data && data.error) ||
-                            `Server returned error (${res.status}). Please try again.`;
-                        message.className =
-                            "form-message error";
-                    }
-
-                } catch (err) {
-                    console.error("Server connection error:", err);
-                    message.textContent =
-                        "Server connection error. Please ensure your backend is active and try again.";
-                    message.className =
-                        "form-message error";
-                }
-
+            if (!name || !category || !condition || !price || !description || !location) {
+                message.textContent = "Please fill in all required fields.";
+                message.className = "form-message error";
+                return;
             }
-        );
 
+            const user = window.CampusCart.getUser();
+
+            if (!user || !user.isLoggedIn || !user.email) {
+                message.textContent = "Please log in first so buyers can reach you about this item.";
+                message.className = "form-message error";
+                setTimeout(() => {
+                    window.location.href = "login.html?redirect=sell.html";
+                }, 1400);
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/products', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name,
+                        category,
+                        condition,
+                        price,
+                        description,
+                        location,
+                        imageUrl: uploadedImageData || "images/engineering_math_book.jpg",
+                        sellerName: user.name || "Campus Student",
+                        sellerEmail: user.email.toLowerCase().trim()
+                    })
+                });
+
+                let data = null;
+                try {
+                    data = await res.json();
+                } catch (e) {}
+
+                if (res.ok && data && data.success) {
+                    message.textContent = "Your item has been listed on CampusCart!";
+                    message.className = "form-message success";
+
+                    sellForm.reset();
+                    const previewContainer = document.getElementById("imagePreviewContainer");
+                    if (previewContainer) previewContainer.style.display = "none";
+                    uploadedImageData = "";
+
+                    setTimeout(() => {
+                        window.location.href = "products.html";
+                    }, 1000);
+                } else if (res.status === 413) {
+                    message.textContent = "Image is too large. Please select a smaller image.";
+                    message.className = "form-message error";
+                } else {
+                    message.textContent = (data && data.error) || `Server returned error (${res.status}). Please try again.`;
+                    message.className = "form-message error";
+                }
+            } catch (err) {
+                console.error("Server connection error:", err);
+                message.textContent = "Server connection error. Please ensure your backend is active and try again.";
+                message.className = "form-message error";
+            }
+        });
     </script>
 
-
 </body>
-
 </html>

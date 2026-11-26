@@ -4,22 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Home | CampusCart</title>
-
     <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
 
     <!-- NAVBAR -->
-
     <header class="navbar">
-
         <div class="container nav-container">
-
             <a href="home.html" class="logo">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 10a4 4 0 01-8 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="logo-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+                </span>
                 <span>CampusCart</span>
             </a>
 
@@ -27,302 +24,205 @@
                 <a href="home.html" class="active">Home</a>
                 <a href="products.html">Browse</a>
                 <a href="sell.html">Sell</a>
-                <a href="favorites.html">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"></path></svg>
-                </a>
-                <a href="messages.html">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path></svg>
-                </a>
+                <a href="favorites.html">Saved</a>
+                <a href="messages.html">Chat</a>
                 <a href="my-listings.html">My Listings</a>
                 <a href="profile.html" class="btn btn-primary">Profile</a>
             </nav>
-
         </div>
-
     </header>
 
 
     <!-- MAIN -->
-
     <main>
 
         <!-- WELCOME -->
-
         <section class="dashboard-hero">
+            <div class="container">
+                <div class="dashboard-hero-container">
+                    <div>
+                        <span class="section-label">CAMPUS MARKETPLACE</span>
+                        <h1>Welcome back, <span id="userName">Student</span>.</h1>
+                        <p>Find what you need around campus, or list something you no longer use.</p>
+                    </div>
 
-            <div class="container dashboard-hero-container">
-
-                <div>
-
-                    <span class="section-label">
-                        CAMPUS MARKETPLACE
-                    </span>
-
-                    <h1>
-                        Welcome back,
-                        <span id="userName">Student</span>!
-                    </h1>
-
-                    <p>
-                        Find what you need or sell something
-                        you no longer use.
-                    </p>
-
+                    <div class="dashboard-actions">
+                        <a href="products.html" class="btn btn-secondary">Browse Items</a>
+                        <a href="sell.html" class="btn btn-primary">+ Sell an Item</a>
+                    </div>
                 </div>
 
-
-                <div class="dashboard-actions">
-
-                    <a href="products.html" class="btn btn-secondary">Browse Items</a>
-                    <a href="sell.html" class="btn btn-primary">+ Sell an Item</a>
-
-                </div>
-
+                <form class="hero-search-form dashboard-quick-search" id="homeSearchForm" role="search">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="homeSearchInput" class="hero-search-input" placeholder="Looking for something? Search campus listings..." aria-label="Search campus listings">
+                    <button type="submit" class="btn btn-primary">Find</button>
+                </form>
             </div>
-
         </section>
 
 
-        <!-- STATISTICS -->
-
+        <!-- LIVE SNAPSHOT -->
         <section class="dashboard-section">
-
             <div class="container">
-
                 <div class="dashboard-stats">
-
-                    <div class="dashboard-stat-card">
-
+                    <a href="products.html" class="dashboard-stat-card">
                         <div class="dashboard-stat-icon">
-                            📦
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                         </div>
-
                         <div>
-                            <span>Active Listings</span>
+                            <span>Campus Listings</span>
                             <strong id="statActiveListings">...</strong>
                         </div>
+                    </a>
 
-                    </div>
-
-
-                    <div class="dashboard-stat-card">
-                        <div class="dashboard-stat-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"></path></svg>
+                    <a href="favorites.html" class="dashboard-stat-card">
+                        <div class="dashboard-stat-icon" style="background: var(--accent-rose-light); color: var(--accent-rose);">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
                         </div>
                         <div>
-                            <span>Favorites</span>
+                            <span>Saved Favorites</span>
                             <strong id="statFavCount">0</strong>
                         </div>
-                    </div>
+                    </a>
 
-                    <div class="dashboard-stat-card">
-                        <div class="dashboard-stat-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path></svg>
+                    <a href="messages.html" class="dashboard-stat-card">
+                        <div class="dashboard-stat-icon" style="background: var(--accent-emerald-light); color: var(--accent-emerald);">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
                         </div>
                         <div>
-                            <span>Messages</span>
+                            <span>Conversations</span>
                             <strong id="statMsgCount">0</strong>
                         </div>
-                    </div>
+                    </a>
 
-                    <div class="dashboard-stat-card">
-                        <div class="dashboard-stat-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 00-3-3.87"></path><path d="M16 3.13a4 4 0 010 7.75"></path></svg>
+                    <a href="my-listings.html" class="dashboard-stat-card">
+                        <div class="dashboard-stat-icon" style="background: var(--accent-warm-light); color: var(--accent-warm);">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                         </div>
                         <div>
-                            <span>Exchanges</span>
-                            <strong>12</strong>
+                            <span>Your Listings</span>
+                            <strong id="statMyListings">0</strong>
                         </div>
-                    </div>
-
+                    </a>
                 </div>
-
             </div>
-
         </section>
 
 
         <!-- CATEGORIES -->
-
         <section class="dashboard-section">
-
             <div class="container">
-
                 <div class="dashboard-section-header">
-
                     <div>
-
-                        <span class="section-label">
-                            EXPLORE
-                        </span>
-
-                        <h2>
-                            Browse Categories
-                        </h2>
-
+                        <span class="section-label">EXPLORE</span>
+                        <h2>Browse Categories</h2>
                     </div>
-
-                    <a href="products.html"
-                       class="view-all">
-                        View All →
-                    </a>
-
+                    <a href="products.html" class="view-all">View All →</a>
                 </div>
 
-
                 <div class="dashboard-categories">
-
                     <a href="products.html?category=books" class="dashboard-category">
                         <span>
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
                         </span>
-                        <div><strong>Books</strong><small>120+ items</small></div>
+                        <div><strong>Books</strong><small id="catCount-books">Textbooks &amp; notes</small></div>
                     </a>
 
                     <a href="products.html?category=electronics" class="dashboard-category">
                         <span>
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
                         </span>
-                        <div><strong>Electronics</strong><small>85+ items</small></div>
+                        <div><strong>Electronics</strong><small id="catCount-electronics">Gadgets &amp; gear</small></div>
                     </a>
 
                     <a href="products.html?category=lab" class="dashboard-category">
                         <span>
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2v-4M9 21H5a2 2 0 01-2-2v-4m0 0h18"/></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 001.7 3h10.6a2 2 0 001.7-3l-5-9V3"/></svg>
                         </span>
-                        <div><strong>Lab Equipment</strong><small>45+ items</small></div>
+                        <div><strong>Lab Equipment</strong><small id="catCount-lab">Boards &amp; kits</small></div>
                     </a>
 
                     <a href="products.html?category=stationery" class="dashboard-category">
                         <span>
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
                         </span>
-                        <div><strong>Stationery</strong><small>60+ items</small></div>
+                        <div><strong>Stationery</strong><small id="catCount-stationery">Drawing &amp; tools</small></div>
                     </a>
 
                     <a href="products.html?category=hostel" class="dashboard-category">
                         <span>
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                         </span>
-                        <div><strong>Hostel</strong><small>70+ items</small></div>
+                        <div><strong>Hostel</strong><small id="catCount-hostel">Room essentials</small></div>
                     </a>
 
                     <a href="products.html?category=accessories" class="dashboard-category">
                         <span>
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
                         </span>
-                        <div><strong>Accessories</strong><small>90+ items</small></div>
+                        <div><strong>Accessories</strong><small id="catCount-accessories">Audio &amp; carry</small></div>
                     </a>
-
                 </div>
-
             </div>
-
         </section>
 
 
         <!-- RECENT PRODUCTS -->
-
         <section class="dashboard-section recent-section">
-
             <div class="container">
-
                 <div class="dashboard-section-header">
-
                     <div>
-
-                        <span class="section-label">
-                            JUST LISTED
-                        </span>
-
-                        <h2>
-                            Recently Added
-                        </h2>
-
+                        <span class="section-label">JUST LISTED</span>
+                        <h2>Recently Added by Students</h2>
                     </div>
-
-                    <a href="products.html"
-                       class="view-all">
-                        View All →
-                    </a>
-
+                    <a href="products.html" class="view-all">View All →</a>
                 </div>
-
 
                 <div class="dashboard-products" id="recentProductsContainer">
-                    <div style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #64748b;">
-                        Loading recent listings...
-                    </div>
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line short"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div></div>
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line short"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div></div>
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line short"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div></div>
+                    <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-body"><div class="skeleton-line short"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div></div>
                 </div>
-
             </div>
-
         </section>
 
 
         <!-- SELL CTA -->
-
         <section class="dashboard-section">
-
             <div class="container">
-
                 <div class="dashboard-sell-card">
-
                     <div class="dashboard-sell-icon">
-                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                     </div>
 
-                    <div>
-
-                        <h2>
-                            Have something you don't need?
-                        </h2>
-
-                        <p>
-                            Sell it to another student and
-                            make some extra money.
-                        </p>
-
+                    <div style="flex: 1;">
+                        <h2>Have something you don't need anymore?</h2>
+                        <p>Post it in under a minute and hand it off right on campus.</p>
                     </div>
 
-                    <a href="sell.html"
-                       class="btn btn-light">
+                    <a href="sell.html" class="btn btn-light btn-large">
                         Sell an Item →
                     </a>
-
                 </div>
-
             </div>
-
         </section>
 
     </main>
 
 
     <!-- FOOTER -->
-
     <footer class="footer">
-
         <div class="footer-bottom">
-
             <div class="container">
-
-                <p>
-                    © 2026 CampusCart. Built for students.
-                </p>
-
+                <p>© 2026 CampusCart. Built for students.</p>
             </div>
-
         </div>
-
     </footer>
 
-
     <!-- JAVASCRIPT -->
-
     <script src="js/app.js"></script>
     <script src="js/home.js"></script>
 
 </body>
-
 </html>

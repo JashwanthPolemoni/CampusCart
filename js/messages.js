@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     const badge = document.getElementById("currentUserBadge");
     if (badge) {
-        badge.textContent = `Logged in as: ${user.name || user.email} (${user.email})`;
+        badge.textContent = `Signed in as ${user.name || user.email} (${user.email})`;
     }
 
     const params = new URLSearchParams(window.location.search);
@@ -33,12 +33,11 @@ document.addEventListener("DOMContentLoaded", async function () {
     startPolling();
 });
 
-// Clean up polling if tab is hidden to conserve server resources
 function startPolling() {
     if (currentPollInterval) clearInterval(currentPollInterval);
 
     currentPollInterval = setInterval(async () => {
-        if (document.hidden) return; // Conserve battery & server quota
+        if (document.hidden) return;
         if (!activeThreadId) return;
 
         try {
@@ -48,12 +47,10 @@ function startPolling() {
             if (data.success && data.thread) {
                 if (data.thread.messages.length !== lastRenderedMessageCount) {
                     renderMessages(data.thread);
-                    await renderThreads(false); // Update lastMessage preview without resetting active
+                    await renderThreads(false);
                 }
             }
-        } catch (e) {
-            // Network glitch, silently ignore
-        }
+        } catch (e) {}
     }, 3500);
 }
 
@@ -61,16 +58,13 @@ async function renderThreads(autoSelectFirst = true) {
     const list = document.getElementById("threadsList");
     if (!list) return;
 
-    const user = window.CampusCart.getUser();
-    const currentUserEmail = (user.email || '').toLowerCase();
-
     const threads = await window.CampusCart.fetchMessages();
 
     if (!threads || threads.length === 0) {
         list.innerHTML = `
-            <div style="padding: 30px 20px; text-align: center; color: #94a3b8; font-size: 0.9rem;">
-                <p>No conversations yet.</p>
-                <button class="btn btn-primary" onclick="openNewChatModal()" style="margin-top: 10px; padding: 6px 14px; font-size: 0.85rem;">
+            <div style="padding: 32px 20px; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+                <p style="margin-bottom: 12px;">No conversations yet.</p>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openNewChatModal()">
                     Start a New Chat
                 </button>
             </div>
@@ -111,7 +105,7 @@ function filterMessagesThreads(query) {
     });
 
     if (filtered.length === 0) {
-        list.innerHTML = `<div style="padding: 30px 16px; text-align: center; color: #8696a0; font-size: 0.85rem;">No chats matching "${escapeHTML(query)}"</div>`;
+        list.innerHTML = `<div style="padding: 30px 16px; text-align: center; color: #667781; font-size: 0.85rem;">No chats matching "${escapeHTML(query)}"</div>`;
         return;
     }
 
@@ -126,23 +120,23 @@ function filterMessagesThreads(query) {
         const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
 
         const productTag = t.productName && t.productName !== 'Direct Conversation'
-            ? `<span style="font-size: 0.72rem; background: #e0e7ff; padding: 2px 6px; border-radius: 4px; color: #4338ca; margin-left: 6px;">${escapeHTML(t.productName)}</span>`
+            ? `<span style="font-size: 0.7rem; background: var(--primary-light); padding: 2px 6px; border-radius: 4px; color: var(--primary); margin-left: 6px; font-weight: 600;">${escapeHTML(t.productName)}</span>`
             : '';
 
         item.innerHTML = `
-            <div class="wa-avatar" style="width: 44px; height: 44px; font-size: 1rem; background: #25d366; flex-shrink: 0;">
+            <div class="wa-avatar" style="width: 42px; height: 42px; font-size: 0.95rem; background: #00A884; flex-shrink: 0;">
                 ${initials}
             </div>
             <div style="flex: 1; min-width: 0;">
                 <div style="font-weight: 600; display: flex; justify-content: space-between; align-items: center;">
-                    <span style="color: #111b21; font-size: 0.95rem;">${escapeHTML(name)}</span>
+                    <span style="color: #111b21; font-size: 0.94rem;">${escapeHTML(name)}</span>
                     <small style="color: #667781; font-size: 0.75rem;">${t.productPrice > 0 ? `₹${t.productPrice}` : ''}</small>
                 </div>
-                <div style="display: flex; align-items: center; margin-top: 2px;">
-                    <span style="font-size: 0.75rem; color: #00a884;">${other.email}</span>
+                <div style="display: flex; align-items: center; margin-top: 2px; flex-wrap: wrap; gap: 4px;">
+                    <span style="font-size: 0.74rem; color: #008069;">${escapeHTML(other.email)}</span>
                     ${productTag}
                 </div>
-                <div style="font-size: 0.82rem; color: #667781; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                <div style="font-size: 0.81rem; color: #667781; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                     ${escapeHTML(t.lastMessage || 'No messages yet')}
                 </div>
             </div>
@@ -186,13 +180,13 @@ async function selectThread(threadId) {
         const avatarEl = document.getElementById("mainHeaderAvatar");
 
         if (titleEl) titleEl.textContent = name;
-        if (sellerEl) sellerEl.textContent = `${other.email} • Online`;
+        if (sellerEl) sellerEl.textContent = other.email ? `${other.email}` : 'Campus Student';
         if (avatarEl) avatarEl.textContent = initials;
 
         if (thread.productName && thread.productName !== 'Direct Conversation') {
             if (badgeEl) {
                 badgeEl.style.display = "inline-block";
-                badgeEl.textContent = `📦 ${thread.productName}`;
+                badgeEl.textContent = thread.productName;
             }
             if (priceEl && thread.productPrice > 0) {
                 priceEl.textContent = `₹${thread.productPrice}`;
@@ -222,7 +216,7 @@ function renderMessages(thread) {
     lastRenderedMessageCount = thread.messages ? thread.messages.length : 0;
 
     if (!thread.messages || thread.messages.length === 0) {
-        container.innerHTML = `<div style="margin: auto; text-align: center; color: #8696a0;">Say hello to start the conversation!</div>`;
+        container.innerHTML = `<div style="margin: auto; text-align: center; color: #667781;">Say hello to start the conversation!</div>`;
         return;
     }
 
@@ -259,9 +253,6 @@ async function sendChatMessage() {
     }
 }
 
-// =========================================================
-// NEW DIRECT CHAT MODAL LOGIC
-// =========================================================
 function openNewChatModal() {
     const modal = document.getElementById("newChatModal");
     if (modal) modal.style.display = "flex";
@@ -313,12 +304,12 @@ async function performUserSearch(query) {
     if (!resultsContainer) return;
 
     if (!query || query.length < 2) {
-        resultsContainer.innerHTML = `<p style="font-size: 0.85rem; color: #94a3b8; text-align: center;">Type at least 2 characters to search students.</p>`;
+        resultsContainer.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center;">Type at least 2 characters to search students.</p>`;
         return;
     }
 
     const user = window.CampusCart.getUser();
-    resultsContainer.innerHTML = `<p style="font-size: 0.85rem; color: #64748b; text-align: center;">Searching...</p>`;
+    resultsContainer.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center;">Searching...</p>`;
 
     try {
         const res = await fetch(`/api/messages/search-users?query=${encodeURIComponent(query)}&currentEmail=${encodeURIComponent(user.email || '')}`);
@@ -331,20 +322,20 @@ async function performUserSearch(query) {
                 item.className = "user-search-result";
                 item.innerHTML = `
                     <div>
-                        <strong style="color: #0f172a;">${escapeHTML(u.name)}</strong>
-                        <div style="font-size: 0.8rem; color: #6366f1;">${escapeHTML(u.email)}</div>
-                        <div style="font-size: 0.75rem; color: #64748b;">${escapeHTML(u.department || u.college || '')}</div>
+                        <strong style="color: var(--text-primary);">${escapeHTML(u.name)}</strong>
+                        <div style="font-size: 0.8rem; color: var(--primary);">${escapeHTML(u.email)}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHTML(u.department || u.college || '')}</div>
                     </div>
-                    <button class="btn btn-primary" style="padding: 6px 14px; font-size: 0.8rem; border-radius: 6px;">Chat</button>
+                    <button type="button" class="btn btn-primary btn-sm">Chat</button>
                 `;
                 item.onclick = () => startChatWithTargetUser(u.email, u.name);
                 resultsContainer.appendChild(item);
             });
         } else {
-            resultsContainer.innerHTML = `<p style="font-size: 0.85rem; color: #94a3b8; text-align: center;">No registered students found matching "${escapeHTML(query)}". You can still message them using the direct email button below.</p>`;
+            resultsContainer.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center;">No registered students found matching "${escapeHTML(query)}". You can still message them using the direct email button below.</p>`;
         }
     } catch (e) {
-        resultsContainer.innerHTML = `<p style="font-size: 0.85rem; color: #ef4444; text-align: center;">Error searching users.</p>`;
+        resultsContainer.innerHTML = `<p style="font-size: 0.85rem; color: var(--accent-rose); text-align: center;">Error searching users.</p>`;
     }
 }
 

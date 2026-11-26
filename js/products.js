@@ -10,11 +10,22 @@ const clearFilters = document.getElementById("clearFilters");
 const resultCount = document.getElementById("resultCount");
 const productsGrid = document.getElementById("productsGrid");
 const emptyProducts = document.getElementById("emptyProducts");
+const mobileFilterToggle = document.getElementById("mobileFilterToggle");
+const filterSidebar = document.getElementById("filterSidebar");
 
-document.addEventListener("DOMContentLoaded", function () {
-    loadCategoryFromURL();
-    fetchAndRenderProducts();
+document.addEventListener("DOMContentLoaded", async function () {
+    loadParamsFromURL();
+    setupMobileFilterToggle();
+    await window.CampusCart.fetchFavorites();
+    await fetchAndRenderProducts();
 });
+
+function setupMobileFilterToggle() {
+    if (!mobileFilterToggle || !filterSidebar) return;
+    mobileFilterToggle.addEventListener("click", function () {
+        filterSidebar.classList.toggle("is-open");
+    });
+}
 
 async function fetchAndRenderProducts() {
     if (!productsGrid) return;
@@ -29,7 +40,6 @@ async function fetchAndRenderProducts() {
     if (searchText) queryParams.search = searchText;
     if (selectedConditions.length > 0) queryParams.condition = selectedConditions.join(',');
 
-    // Only apply maxPrice if the user has specifically moved the slider below maximum
     if (priceRange && Number(priceRange.value) < Number(priceRange.max)) {
         queryParams.maxPrice = priceRange.value;
     }
@@ -50,7 +60,6 @@ function renderProductCards(products) {
     if (emptyProducts) emptyProducts.style.display = "none";
     if (resultCount) resultCount.textContent = products.length;
 
-    // Apply sorting
     const sortType = sortSelect ? sortSelect.value : "latest";
     products.sort((a, b) => {
         if (sortType === "low") return a.price - b.price;
@@ -62,15 +71,20 @@ function renderProductCards(products) {
     products.forEach(item => {
         const id = item._id || item.customId;
         const isFav = window.CampusCart.isFavorite ? window.CampusCart.isFavorite(id) : false;
-        const imgMarkup = item.imageUrl ? `<img src="${item.imageUrl}" class="product-real-img" alt="${escapeHTML(item.name)}">` : `<div class="product-placeholder">${getProductIcon(item.category)}</div>`;
+        const fallbackSvg = window.CampusCart.getCategoryIconSVG
+            ? window.CampusCart.getCategoryIconSVG(item.category)
+            : getProductIcon(item.category);
+        const imgMarkup = item.imageUrl
+            ? `<img src="${item.imageUrl}" class="product-real-img" alt="${escapeHTML(item.name)}">`
+            : `<div class="product-placeholder">${fallbackSvg}</div>`;
 
         const isReserved = item.status === 'reserved';
         const isSold = item.status === 'sold';
         let statusBadge = '';
         if (isReserved) {
-            statusBadge = `<span style="position: absolute; top: 12px; left: 12px; background: rgba(225, 29, 72, 0.9); color: white; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; z-index: 2;">Reserved</span>`;
+            statusBadge = `<span class="product-status-badge reserved">Reserved</span>`;
         } else if (isSold) {
-            statusBadge = `<span style="position: absolute; top: 12px; left: 12px; background: rgba(100, 116, 139, 0.9); color: white; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; z-index: 2;">Sold</span>`;
+            statusBadge = `<span class="product-status-badge sold">Sold</span>`;
         }
 
         const card = document.createElement("article");
@@ -81,20 +95,28 @@ function renderProductCards(products) {
         card.dataset.name = item.name;
 
         card.innerHTML = `
-            <div class="market-product-image" style="position: relative;">
+            <div class="market-product-image">
                 ${statusBadge}
-                ${imgMarkup}
-                <button class="market-heart ${isFav ? 'favorite-active' : ''}" type="button" onclick="toggleCardFavorite('${id}', this)">
+                <a href="product-details.html?id=${id}" style="display:block; width:100%; height:100%;">
+                    ${imgMarkup}
+                </a>
+                <button class="market-heart ${isFav ? 'favorite-active' : ''}" type="button" aria-label="Toggle favorite" onclick="toggleCardFavorite('${id}', this)">
                     ${isFav ? '♥' : '♡'}
                 </button>
             </div>
             <div class="market-product-content">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <div class="product-card-meta-top">
                     <span class="product-category">${formatCategory(item.category)}</span>
-                    <small style="color:#64748b; font-size:0.75rem;">${escapeHTML(item.sellerName || 'Student')}</small>
+                    <span class="product-seller-tag">${escapeHTML(item.sellerName || 'Student')}</span>
                 </div>
-                <h3>${escapeHTML(item.name)}</h3>
+                <h3>
+                    <a href="product-details.html?id=${id}">${escapeHTML(item.name)}</a>
+                </h3>
                 <p class="product-card-description">${escapeHTML(item.description)}</p>
+                <div class="product-card-tags">
+                    <span class="product-condition-small">${formatCondition(item.condition)}</span>
+                    <span>${formatLocation(item.location)}</span>
+                </div>
                 <div class="market-product-bottom">
                     <strong>₹${item.price}</strong>
                     <a href="product-details.html?id=${id}">${isReserved ? 'Details →' : 'View →'}</a>
@@ -108,16 +130,21 @@ function renderProductCards(products) {
 async function toggleCardFavorite(productId, btn) {
     const isAdded = await window.CampusCart.toggleFavorite(productId);
     btn.textContent = isAdded ? '♥' : '♡';
-    btn.style.color = isAdded ? '#dc2626' : '';
+    btn.classList.toggle('favorite-active', !!isAdded);
 }
 
-function loadCategoryFromURL() {
+function loadParamsFromURL() {
     const params = new URLSearchParams(window.location.search);
     const category = params.get("category");
-    if (!category) return;
-    const categoryInput = document.querySelector(`input[name="category"][value="${category}"]`);
-    if (categoryInput) {
-        categoryInput.checked = true;
+    if (category) {
+        const categoryInput = document.querySelector(`input[name="category"][value="${category}"]`);
+        if (categoryInput) {
+            categoryInput.checked = true;
+        }
+    }
+    const search = params.get("search");
+    if (search && searchInput) {
+        searchInput.value = search;
     }
 }
 
@@ -130,6 +157,16 @@ function formatCategory(category) {
     return (category || '').toUpperCase();
 }
 
+function formatCondition(cond) {
+    const map = { new: "Like New", good: "Good", used: "Used" };
+    return map[cond] || "Good";
+}
+
+function formatLocation(loc) {
+    const map = { college: "Campus", library: "Library", canteen: "Canteen", hostel: "Hostel" };
+    return map[loc] || "Campus";
+}
+
 function escapeHTML(text) {
     const div = document.createElement("div");
     div.textContent = text || "";
@@ -137,7 +174,13 @@ function escapeHTML(text) {
 }
 
 // Event Listeners
-if (searchInput) searchInput.addEventListener("input", fetchAndRenderProducts);
+let searchDebounceTimer = null;
+if (searchInput) {
+    searchInput.addEventListener("input", function () {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(fetchAndRenderProducts, 180);
+    });
+}
 if (sortSelect) sortSelect.addEventListener("change", fetchAndRenderProducts);
 if (priceRange) {
     priceRange.addEventListener("input", function () {

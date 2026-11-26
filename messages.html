@@ -3,191 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CampusChat (WhatsApp Style) | CampusCart</title>
+    <title>CampusChat | CampusCart</title>
     <link rel="stylesheet" href="css/style.css">
-    <style>
-        .wa-page-wrapper {
-            max-width: 1180px;
-            margin: 20px auto 40px;
-            background: #ffffff;
-            border-radius: 20px;
-            box-shadow: 0 12px 40px rgba(15, 23, 42, 0.12);
-            overflow: hidden;
-            border: 1px solid #e2e8f0;
-            display: grid;
-            grid-template-columns: 360px 1fr;
-            min-height: 640px;
-        }
-
-        /* SIDEBAR (WhatsApp Style) */
-        .wa-side {
-            background: #ffffff;
-            border-right: 1px solid #e9edef;
-            display: flex;
-            flex-direction: column;
-        }
-        .wa-side-header {
-            background: #008069;
-            color: #ffffff;
-            padding: 16px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .wa-side-search {
-            padding: 10px 16px;
-            background: #f0f2f5;
-            border-bottom: 1px solid #e9edef;
-        }
-        .wa-side-search input {
-            width: 100%;
-            padding: 9px 16px;
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-            outline: none;
-            font-size: 0.9rem;
-            background: #ffffff;
-        }
-        .wa-threads-scroll {
-            flex: 1;
-            overflow-y: auto;
-            max-height: 520px;
-        }
-        .thread-item {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 14px 18px;
-            border-bottom: 1px solid #f1f5f9;
-            cursor: pointer;
-            transition: background 0.15s;
-        }
-        .thread-item:hover {
-            background: #f0f2f5;
-        }
-        .thread-item.active {
-            background: #eef2ff;
-            border-left: 4px solid #00a884;
-        }
-
-        /* MAIN CHAT AREA (WhatsApp Style) */
-        .wa-main {
-            display: flex;
-            flex-direction: column;
-            background: #efeae2;
-        }
-        .wa-main-header {
-            background: #f0f2f5;
-            padding: 12px 24px;
-            border-bottom: 1px solid #e9edef;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .wa-main-messages {
-            flex: 1;
-            padding: 24px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            background-color: #efeae2;
-            background-image: radial-gradient(#d1d7db 1.2px, transparent 1.2px);
-            background-size: 18px 18px;
-            max-height: 480px;
-            min-height: 420px;
-        }
-
-        .chat-bubble {
-            max-width: 72%;
-            padding: 10px 14px;
-            border-radius: 8px;
-            font-size: 0.92rem;
-            line-height: 1.4;
-            box-shadow: 0 1px 2px rgba(11, 20, 26, 0.13);
-            position: relative;
-            word-wrap: break-word;
-        }
-        .chat-bubble.mine {
-            align-self: flex-end;
-            background: #d9fdd3;
-            color: #111b21;
-            border-top-right-radius: 2px;
-        }
-        .chat-bubble.theirs {
-            align-self: flex-start;
-            background: #ffffff;
-            color: #111b21;
-            border-top-left-radius: 2px;
-        }
-
-        .wa-main-input-bar {
-            padding: 12px 20px;
-            background: #f0f2f5;
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            border-top: 1px solid #e9edef;
-        }
-        .wa-main-input-bar input {
-            flex: 1;
-            padding: 12px 18px;
-            border-radius: 24px;
-            border: none;
-            outline: none;
-            font-size: 0.95rem;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-        }
-        .wa-main-send-btn {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: #00a884;
-            border: none;
-            color: white;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-            box-shadow: 0 2px 6px rgba(0,168,132,0.4);
-        }
-        .wa-main-send-btn:hover {
-            background: #008069;
-            transform: scale(1.05);
-        }
-    </style>
 </head>
 <body>
     <header class="navbar">
         <div class="container nav-container"></div>
     </header>
 
-    <main class="container" style="padding-top: 20px;">
-        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px;">
+    <main class="container" style="padding-top: 24px; padding-bottom: 32px;">
+        <div class="wa-page-header">
             <div>
-                <span class="section-label" style="color: #008069;">WHATSAPP MARKETPLACE MESSAGING</span>
-                <h1 style="margin: 4px 0 0;">CampusChat</h1>
+                <span class="section-label" style="color: #008069; background: #ECFDF5; border-color: #A7F3D0;">CAMPUS MESSAGING</span>
+                <h1 style="margin: 2px 0 0; font-size: clamp(1.5rem, 2.5vw, 2rem);">CampusChat</h1>
             </div>
-            <div id="currentUserBadge" style="font-size: 0.9rem; color: #64748b; font-weight: 500;"></div>
+            <div id="currentUserBadge" style="font-size: 0.875rem; color: var(--text-muted); font-weight: 500;"></div>
         </div>
 
         <div class="wa-page-wrapper">
-            <!-- LEFT: WhatsApp Sidebar -->
+            <!-- LEFT: Sidebar -->
             <aside class="wa-side">
                 <div class="wa-side-header">
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <div class="wa-avatar" style="width: 36px; height: 36px; font-size: 1.1rem; background: #25d366;">💬</div>
-                        <span style="font-weight: 700; font-size: 1.05rem;">Chats</span>
+                        <div class="wa-avatar" style="width: 36px; height: 36px; background: rgba(255,255,255,0.2);">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        </div>
+                        <span style="font-weight: 700; font-size: 1.02rem;">Chats</span>
                     </div>
-                    <button class="btn" id="openNewChatBtn" style="padding: 6px 14px; font-size: 0.82rem; background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4); border-radius: 8px; cursor: pointer;">
-                        ＋ New Chat
+                    <button type="button" class="btn" id="openNewChatBtn" style="padding: 6px 12px; font-size: 0.8rem; background: rgba(255,255,255,0.18); color: white; border: 1px solid rgba(255,255,255,0.35); border-radius: 7px;">
+                        + New Chat
                     </button>
                 </div>
 
                 <div class="wa-side-search">
-                    <input type="text" id="sideSearchInput" placeholder="🔍 Search or start new chat...">
+                    <input type="text" id="sideSearchInput" placeholder="Search chats or items...">
                 </div>
 
                 <div id="threadsList" class="wa-threads-scroll">
@@ -195,35 +44,37 @@
                 </div>
             </aside>
 
-            <!-- RIGHT: WhatsApp Conversation -->
+            <!-- RIGHT: Conversation -->
             <section class="wa-main">
                 <div class="wa-main-header" id="chatHeader">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <div class="wa-avatar" id="mainHeaderAvatar" style="background: #25d366; width: 42px; height: 42px;">CC</div>
-                        <div>
-                            <h3 id="chatItemTitle" style="margin: 0; font-size: 1.1rem; color: #111b21;">Select a chat</h3>
-                            <div style="display: flex; align-items: center; gap: 8px; margin-top: 2px;">
-                                <span id="chatSellerName" style="color: #00a884; font-size: 0.8rem; font-weight: 500;">Online • Campus Student</span>
-                                <span id="chatProductBadge" style="display: none; background: #e0e7ff; color: #4338ca; padding: 2px 8px; border-radius: 10px; font-size: 0.72rem; font-weight: 600;"></span>
+                    <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                        <div class="wa-avatar" id="mainHeaderAvatar" style="background: #00A884; width: 42px; height: 42px;">CC</div>
+                        <div style="min-width: 0;">
+                            <h3 id="chatItemTitle" style="margin: 0; font-size: 1.05rem; color: #111b21;">Select a chat</h3>
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px;">
+                                <span id="chatSellerName" style="color: #008069; font-size: 0.8rem; font-weight: 500;">Campus Student</span>
+                                <span id="chatProductBadge" style="display: none; background: var(--primary-light); color: var(--primary); padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 600;"></span>
                             </div>
                         </div>
                     </div>
-                    <div id="chatProductPrice" style="font-weight: 700; color: #10b981; font-size: 1.15rem;"></div>
+                    <div id="chatProductPrice" style="font-weight: 700; color: var(--primary); font-size: 1.1rem; font-variant-numeric: tabular-nums;"></div>
                 </div>
 
                 <div class="wa-main-messages" id="chatMessages">
-                    <div style="margin: auto; text-align: center; color: #8696a0; max-width: 320px;">
-                        <div style="font-size: 3rem; margin-bottom: 8px;">🔒</div>
-                        <p style="font-size: 0.9rem; line-height: 1.4;">
-                            End-to-end connected between verified student accounts in database. Click any chat on the left to start messaging.
+                    <div style="margin: auto; text-align: center; color: #667781; max-width: 320px;">
+                        <div style="margin: 0 auto 10px; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: center; color: #008069;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        </div>
+                        <p style="font-size: 0.9rem; line-height: 1.5; color: #54656F;">
+                            Pick a conversation on the left or start a new chat to coordinate a campus meetup.
                         </p>
                     </div>
                 </div>
 
                 <div class="wa-main-input-bar">
-                    <input type="text" id="messageInput" placeholder="Type a message to student..." onkeypress="if(event.key==='Enter') sendChatMessage()">
-                    <button class="wa-main-send-btn" onclick="sendChatMessage()" title="Send">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    <input type="text" id="messageInput" placeholder="Type a message..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+                    <button type="button" class="wa-main-send-btn" onclick="sendChatMessage()" title="Send">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                     </button>
                 </div>
             </section>
@@ -233,21 +84,21 @@
     <!-- NEW CHAT MODAL -->
     <div id="newChatModal" class="cc-modal-overlay">
         <div class="cc-modal-card" style="max-width: 480px; text-align: left;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                <h2 style="font-size: 1.3rem; margin: 0; color: #008069;">＋ New WhatsApp Chat</h2>
-                <button id="closeNewChatBtn" style="background: none; border: none; font-size: 1.4rem; cursor: pointer; color: #64748b;">✕</button>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h2 style="font-size: 1.25rem; margin: 0; color: #008069;">Start a New Chat</h2>
+                <button type="button" id="closeNewChatBtn" style="font-size: 1.25rem; color: var(--text-muted); padding: 4px 8px;">✕</button>
             </div>
-            <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 14px;">
-                Enter a student's campus email or name to open a direct chat tab:
+            <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
+                Enter a student's name or college email to open a direct conversation:
             </p>
-            <div style="display: flex; gap: 8px; margin-bottom: 16px;">
-                <input type="text" id="userSearchInput" placeholder="e.g. priya.patel@college.edu" style="flex: 1; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; outline: none;">
-                <button id="searchUsersBtn" class="btn btn-primary" style="background: #008069; padding: 10px 16px; border-radius: 8px;">Search</button>
+            <div style="display: flex; gap: 8px; margin-bottom: 14px;">
+                <input type="text" id="userSearchInput" placeholder="e.g. priya.patel@college.edu" style="flex: 1; padding: 10px 13px; border: 1px solid var(--border-strong); border-radius: 8px; outline: none;">
+                <button type="button" id="searchUsersBtn" class="btn btn-primary" style="background: #008069; border-color: #008069;">Search</button>
             </div>
             <div id="searchResultsList" style="max-height: 220px; overflow-y: auto; margin-bottom: 12px;"></div>
-            <div style="border-top: 1px solid #e2e8f0; padding-top: 14px;">
-                <button id="directChatByEmailBtn" class="btn btn-outline" style="width: 100%; border-radius: 8px; font-size: 0.9rem; color: #008069; border-color: #008069;">
-                    ✉ Chat with Entered Email Directly
+            <div style="border-top: 1px solid var(--border-default); padding-top: 14px;">
+                <button type="button" id="directChatByEmailBtn" class="btn btn-outline" style="width: 100%; color: #008069; border-color: #008069;">
+                    Chat with Entered Email Directly
                 </button>
             </div>
         </div>

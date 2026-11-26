@@ -17,21 +17,23 @@ document.addEventListener("DOMContentLoaded", async function () {
         return;
     }
 
-    currentProduct = await window.CampusCart.fetchProductById(productId);
+    const [, product] = await Promise.all([
+        window.CampusCart.fetchFavorites(),
+        window.CampusCart.fetchProductById(productId)
+    ]);
+    currentProduct = product;
 
     if (currentProduct) {
         if (productNotFound) productNotFound.style.display = "none";
         if (productDetails) {
             productDetails.style.display = "grid";
             renderProductDetails(currentProduct, productDetails);
-            // Set initial reserve button state based on current product status
             updateReserveButton(currentProduct.status || 'available', currentProduct.reservedBy || '');
         }
     } else {
         if (productDetails) productDetails.style.display = "none";
         if (productNotFound) productNotFound.style.display = "block";
     }
-
 });
 
 function renderProductDetails(product, container) {
@@ -39,11 +41,15 @@ function renderProductDetails(product, container) {
     const isFav = window.CampusCart.isFavorite ? window.CampusCart.isFavorite(id) : false;
     const user = window.CampusCart.getUser ? window.CampusCart.getUser() : { isLoggedIn: false };
     const userEmail = (user && user.email) ? user.email.toLowerCase().trim() : '';
-    const userName = (user && user.name) ? user.name.toLowerCase().trim() : '';
     const prodEmail = (product.sellerEmail || '').toLowerCase().trim();
-    const prodName = (product.sellerName || '').toLowerCase().trim();
     const isOwner = !!(user.isLoggedIn && userEmail && prodEmail && prodEmail === userEmail);
-    const imgMarkup = product.imageUrl ? `<img src="${product.imageUrl}" class="product-detail-img" style="width: 100%; max-height: 380px; object-fit: cover; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08);" alt="${escapeHTML(product.name)}">` : `<div class="product-image-placeholder">${getProductIcon(product.category)}</div>`;
+
+    const fallbackSvg = window.CampusCart.getCategoryIconSVG
+        ? window.CampusCart.getCategoryIconSVG(product.category)
+        : getProductIcon(product.category);
+    const imgMarkup = product.imageUrl
+        ? `<img src="${product.imageUrl}" class="product-detail-img" alt="${escapeHTML(product.name)}">`
+        : `<div class="product-image-placeholder">${fallbackSvg}</div>`;
 
     container.innerHTML = `
         <div class="product-image-section">
@@ -61,7 +67,7 @@ function renderProductDetails(product, container) {
             </div>
             <div class="product-divider"></div>
             <div class="product-description">
-                <h2>Description</h2>
+                <h2>About this item</h2>
                 <p>${escapeHTML(product.description)}</p>
             </div>
             <div class="product-info-grid">
@@ -78,43 +84,42 @@ function renderProductDetails(product, container) {
                     <strong>${formatLocation(product.location)}</strong>
                 </div>
                 <div class="info-item">
-                    <span class="info-label">Seller</span>
+                    <span class="info-label">Listed By</span>
                     <strong>${escapeHTML(product.sellerName || "Campus Student")}</strong>
                 </div>
             </div>
 
             ${isOwner ? `
-                <div style="margin-top: 24px; padding: 16px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <div>
-                            <strong style="color: #166534; font-size: 1rem;">🌟 You posted this listing</strong>
-                            <p style="margin: 2px 0 0; font-size: 0.85rem; color: #15803d;">You can update or manage your product details anytime.</p>
-                        </div>
-                        <a href="edit-listing.html?id=${id}" class="btn btn-primary" style="padding: 10px 20px; font-weight: 600;">✏ Edit Listing</a>
+                <div class="owner-banner">
+                    <div>
+                        <strong style="color: var(--primary); font-size: 0.98rem;">Your listing</strong>
+                        <p style="margin: 2px 0 0; font-size: 0.85rem; color: var(--text-secondary);">Update price, description, or meeting spot anytime.</p>
                     </div>
+                    <a href="edit-listing.html?id=${id}" class="btn btn-primary">Edit Listing</a>
                 </div>
             ` : `
-                <div class="product-actions" style="display: flex; gap: 12px; margin-top: 24px;">
-                    <button class="btn btn-primary product-contact-btn" onclick="contactSeller()">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path></svg>Contact Seller
+                <div class="product-actions">
+                    <button class="btn btn-primary product-contact-btn" type="button" onclick="contactSeller()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path></svg>
+                        Chat with Seller
                     </button>
-                    <button class="btn btn-outline favorite-product-btn ${isFav ? 'favorite-active' : ''}" onclick="toggleFavorite(this)">
-                        ${isFav ? '♥ Favorited' : '♡ Favorite'}
+                    <button class="btn btn-outline favorite-product-btn ${isFav ? 'favorite-active' : ''}" type="button" onclick="toggleFavorite(this)">
+                        ${isFav ? '♥ Saved' : '♡ Save Item'}
                     </button>
                 </div>
 
-                <button class="reserve-btn" style="margin-top: 16px; width: 100%; padding: 14px; background: #10b981; color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer;" onclick="reserveItem()">
+                <button class="reserve-btn" type="button" onclick="reserveItem()">
                     Reserve This Item
                 </button>
             `}
 
-            <div class="safety-box" style="margin-top: 24px; padding: 16px; background: #f8fafc; border-radius: 12px; display: flex; gap: 12px;">
-                <div class="safety-icon" style="font-size: 1.5rem;">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <div class="safety-box">
+                <div class="safety-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                 </div>
                 <div>
-                    <h3 style="font-size: 1rem; margin-bottom: 4px;">Campus Safety Guarantee</h3>
-                    <p style="font-size: 0.85rem; color: #64748b;">Meet inside campus library or canteen and verify item condition before paying.</p>
+                    <h3>Campus Meetup Tip</h3>
+                    <p>Meet in a busy campus spot like the library or canteen and check the item before paying.</p>
                 </div>
             </div>
         </div>
@@ -158,17 +163,16 @@ async function toggleFavorite(button) {
     const isAdded = await window.CampusCart.toggleFavorite(id);
     if (isAdded) {
         button.classList.add("favorite-active");
-        button.innerHTML = "♥ Favorited";
+        button.innerHTML = "♥ Saved";
     } else {
         button.classList.remove("favorite-active");
-        button.innerHTML = "♡ Favorite";
+        button.innerHTML = "♡ Save Item";
     }
 }
 
 function reserveItem() {
     if (!currentProduct) return;
 
-    // Check if user is logged in
     const user = window.CampusCart.getUser ? window.CampusCart.getUser() : { isLoggedIn: false };
 
     if (!user.isLoggedIn || !user.email) {
@@ -178,7 +182,6 @@ function reserveItem() {
         return;
     }
 
-    // Check if current user is the seller
     if (currentProduct.sellerEmail && currentProduct.sellerEmail.toLowerCase() === user.email.toLowerCase()) {
         window.CampusCart.showToast("You cannot reserve your own listing.", "error");
         return;
@@ -248,37 +251,35 @@ function updateReserveButton(status, reservedBy) {
 
     if (status === 'available') {
         btn.disabled = false;
-        btn.style.background = '#10b981';
+        btn.style.background = '#1B4332';
         btn.style.cursor = 'pointer';
         btn.style.opacity = '1';
         btn.onclick = reserveItem;
-        btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><path d="M5 13l4 4L19 7"/></svg>Reserve This Item`;
+        btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg> Reserve This Item`;
     } else if (status === 'reserved') {
         const isUserReserved = user.isLoggedIn && (reservedByNorm === userEmail || reservedByNorm === userName);
         if (isUserReserved) {
-            // Current user reserved it — show cancel option
             btn.disabled = false;
-            btn.style.background = '#e11d48';
+            btn.style.background = '#BE123C';
             btn.style.cursor = 'pointer';
             btn.style.opacity = '1';
             btn.onclick = cancelReservation;
-            btn.innerHTML = `✅ Reserved by You — Cancel Reservation`;
+            btn.textContent = 'Reserved by You — Cancel Reservation';
         } else {
-            // Someone else reserved it
             btn.disabled = true;
-            btn.style.background = '#94a3b8';
+            btn.style.background = '#9A9AA4';
             btn.style.cursor = 'not-allowed';
             btn.style.opacity = '0.85';
             btn.onclick = null;
-            btn.innerHTML = `🔒 Already Reserved by another student`;
+            btn.textContent = 'Reserved by Another Student';
         }
     } else if (status === 'sold') {
         btn.disabled = true;
-        btn.style.background = '#64748b';
+        btn.style.background = '#6B6B76';
         btn.style.cursor = 'not-allowed';
-        btn.style.opacity = '0.7';
+        btn.style.opacity = '0.75';
         btn.onclick = null;
-        btn.textContent = '❌ Item Sold';
+        btn.textContent = 'Item Sold';
     }
 }
 
@@ -290,17 +291,19 @@ function showReservationModal(product) {
         modal.className = "cc-modal-overlay";
         modal.innerHTML = `
             <div class="cc-modal-card">
-                <div class="cc-modal-icon">🎉</div>
-                <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; color: #0f172a;">Item Reserved Successfully!</h2>
-                <p style="font-size: 0.95rem; color: #64748b; margin-bottom: 22px; line-height: 1.5;">
-                    You have successfully reserved <strong>${escapeHTML(product.name)}</strong>! Chat with the seller now to arrange payment and campus pickup point.
+                <div class="cc-modal-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <h2 style="font-size: 1.35rem; margin-bottom: 8px;">Item Reserved!</h2>
+                <p style="font-size: 0.94rem; color: var(--text-muted); margin-bottom: 22px; line-height: 1.55;">
+                    You reserved <strong>${escapeHTML(product.name)}</strong>. Message the seller now to pick a campus spot and time.
                 </p>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <button id="modalChatBtn" class="btn btn-primary" style="width: 100%; padding: 12px; font-weight: 600; font-size: 1rem; border-radius: 10px;">
-                        💬 Chat with Seller Now
+                    <button id="modalChatBtn" class="btn btn-primary" type="button" style="width: 100%; padding: 12px;">
+                        Chat with Seller Now
                     </button>
-                    <button id="modalCloseBtn" class="btn btn-outline" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; color: #475569; border-radius: 10px;">
-                        Close / Stay on Page
+                    <button id="modalCloseBtn" class="btn btn-outline" type="button" style="width: 100%; padding: 10px;">
+                        Stay on This Page
                     </button>
                 </div>
             </div>
