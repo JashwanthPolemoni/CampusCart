@@ -197,19 +197,19 @@ function reserveItem() {
             reservedByName: user.name || user.email
         })
     })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success) {
-            currentProduct = data.product;
-            updateReserveButton('reserved', user.email);
-            showReservationModal(currentProduct);
-        } else {
-            window.CampusCart.showToast(data.error || 'Could not reserve item.', 'error');
-        }
-    })
-    .catch(() => {
-        window.CampusCart.showToast('Network error. Please try again.', 'error');
-    });
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                currentProduct = data.product;
+                updateReserveButton('reserved', user.email);
+                showReservationModal(currentProduct);
+            } else {
+                window.CampusCart.showToast(data.error || 'Could not reserve item.', 'error');
+            }
+        })
+        .catch(() => {
+            window.CampusCart.showToast('Network error. Please try again.', 'error');
+        });
 }
 
 function cancelReservation() {
@@ -225,19 +225,19 @@ function cancelReservation() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reservedBy: user.email.toLowerCase() })
     })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success) {
-            currentProduct = data.product;
-            window.CampusCart.showToast('Reservation cancelled. Item is now available.', 'success');
-            updateReserveButton('available', '');
-        } else {
-            window.CampusCart.showToast(data.error || 'Could not cancel reservation.', 'error');
-        }
-    })
-    .catch(() => {
-        window.CampusCart.showToast('Network error. Please try again.', 'error');
-    });
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                currentProduct = data.product;
+                window.CampusCart.showToast('Reservation cancelled. Item is now available.', 'success');
+                updateReserveButton('available', '');
+            } else {
+                window.CampusCart.showToast(data.error || 'Could not cancel reservation.', 'error');
+            }
+        })
+        .catch(() => {
+            window.CampusCart.showToast('Network error. Please try again.', 'error');
+        });
 }
 
 function updateReserveButton(status, reservedBy) {

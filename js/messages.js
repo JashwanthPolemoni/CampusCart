@@ -50,7 +50,7 @@ function startPolling() {
                     await renderThreads(false);
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
     }, 3500);
 }
 
@@ -100,8 +100,8 @@ function filterMessagesThreads(query) {
         const q = query.toLowerCase();
         const other = getOtherParticipant(t, currentUserEmail);
         return (other.name || '').toLowerCase().includes(q) ||
-               (other.email || '').toLowerCase().includes(q) ||
-               (t.productName || '').toLowerCase().includes(q);
+            (other.email || '').toLowerCase().includes(q) ||
+            (t.productName || '').toLowerCase().includes(q);
     });
 
     if (filtered.length === 0) {
