@@ -156,8 +156,8 @@ async function loadDashboardStats(products) {
 
         const favData = await window.CampusCart.fetchFavorites();
         const statFav = document.getElementById("statFavCount");
-        if (statFav && favData && favData.favorites) {
-            statFav.textContent = favData.favorites.length;
+        if (statFav && favData) {
+            statFav.textContent = favData.products ? favData.products.length : (favData.favorites ? favData.favorites.length : 0);
         }
 
         const messages = await window.CampusCart.fetchMessages();

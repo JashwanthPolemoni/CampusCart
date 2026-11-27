@@ -17,7 +17,21 @@ router.get('/', async (req, res) => {
             ]
         });
 
-        res.json({ favorites: favProductIds, products });
+        // Set of existing product IDs to clean up any orphaned records
+        const existingIds = new Set();
+        products.forEach(p => {
+            existingIds.add(String(p._id));
+            if (p.customId) existingIds.add(String(p.customId));
+        });
+
+        const orphanedIds = favProductIds.filter(id => !existingIds.has(String(id)));
+        if (orphanedIds.length > 0) {
+            await Favorite.deleteMany({ userId, productId: { $in: orphanedIds } });
+        }
+
+        const validFavProductIds = favProductIds.filter(id => existingIds.has(String(id)));
+
+        res.json({ favorites: validFavProductIds, products });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }

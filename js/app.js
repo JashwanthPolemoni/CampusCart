@@ -73,7 +73,10 @@
                 const res = await fetch(`${API_BASE}/favorites?userId=${user.id || user.email || 'guest'}`);
                 if (!res.ok) throw new Error('Failed to fetch favorites');
                 const data = await res.json();
-                this._favoriteIds = new Set((data.favorites || []).map(id => String(id)));
+                const activeIds = (data.products && Array.isArray(data.products) && data.products.length > 0)
+                    ? data.products.map(p => String(p._id))
+                    : (data.favorites || []).map(id => String(id));
+                this._favoriteIds = new Set(activeIds);
                 return data;
             } catch (err) {
                 console.error("API Error fetchFavorites:", err);
@@ -542,7 +545,7 @@
 
             if (user.isLoggedIn) {
                 const favData = await this.fetchFavorites();
-                const favCount = favData.favorites ? favData.favorites.length : 0;
+                const favCount = favData.products ? favData.products.length : (favData.favorites ? favData.favorites.length : 0);
                 const threads = await this.fetchMessages();
                 const unreadCount = threads ? threads.reduce((acc, t) => acc + (t.unreadCount || 0), 0) : 0;
                 const firstName = user.name ? user.name.split(" ")[0] : "Profile";

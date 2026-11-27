@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Product = require('../models/Product');
+const Favorite = require('../models/Favorite');
 
 // Get all products (with optional search, category filters, and seller filter)
 router.get('/', async (req, res) => {
@@ -151,6 +152,12 @@ router.delete('/:id', async (req, res) => {
         }
 
         await Product.deleteOne({ _id: product._id });
+        await Favorite.deleteMany({
+            $or: [
+                { productId: String(product._id) },
+                { productId: String(product.customId || '') }
+            ]
+        });
         res.json({ success: true, message: 'Listing deleted successfully' });
     } catch (err) {
         res.status(500).json({ error: err.message });

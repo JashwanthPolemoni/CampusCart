@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         document.getElementById("statListings").textContent = allProducts.length;
 
         const favData = await window.CampusCart.fetchFavorites();
-        document.getElementById("statFavs").textContent = favData.favorites ? favData.favorites.length : 0;
+        document.getElementById("statFavs").textContent = favData.products ? favData.products.length : (favData.favorites ? favData.favorites.length : 0);
 
         const threads = await window.CampusCart.fetchMessages();
         document.getElementById("statChats").textContent = threads ? threads.length : 0;
