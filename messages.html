@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CampusChat | CampusCart</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
     <header class="navbar">
         <div class="container nav-container"></div>
@@ -14,7 +16,8 @@
     <main class="container" style="padding-top: 24px; padding-bottom: 32px;">
         <div class="wa-page-header">
             <div>
-                <span class="section-label" style="color: #008069; background: #ECFDF5; border-color: #A7F3D0;">CAMPUS MESSAGING</span>
+                <span class="section-label" style="color: #008069; background: #ECFDF5; border-color: #A7F3D0;">CAMPUS
+                    MESSAGING</span>
                 <h1 style="margin: 2px 0 0; font-size: clamp(1.5rem, 2.5vw, 2rem);">CampusChat</h1>
             </div>
             <div id="currentUserBadge" style="font-size: 0.875rem; color: var(--text-muted); font-weight: 500;"></div>
@@ -26,11 +29,15 @@
                 <div class="wa-side-header">
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <div class="wa-avatar" style="width: 36px; height: 36px; background: rgba(255,255,255,0.2);">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                            </svg>
                         </div>
                         <span style="font-weight: 700; font-size: 1.02rem;">Chats</span>
                     </div>
-                    <button type="button" class="btn" id="openNewChatBtn" style="padding: 6px 12px; font-size: 0.8rem; background: rgba(255,255,255,0.18); color: white; border: 1px solid rgba(255,255,255,0.35); border-radius: 7px;">
+                    <button type="button" class="btn" id="openNewChatBtn"
+                        style="padding: 6px 12px; font-size: 0.8rem; background: rgba(255,255,255,0.18); color: white; border: 1px solid rgba(255,255,255,0.35); border-radius: 7px;">
                         + New Chat
                     </button>
                 </div>
@@ -48,22 +55,33 @@
             <section class="wa-main">
                 <div class="wa-main-header" id="chatHeader">
                     <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-                        <div class="wa-avatar" id="mainHeaderAvatar" style="background: #00A884; width: 42px; height: 42px;">CC</div>
+                        <div class="wa-avatar" id="mainHeaderAvatar"
+                            style="background: #00A884; width: 42px; height: 42px;">CC</div>
                         <div style="min-width: 0;">
-                            <h3 id="chatItemTitle" style="margin: 0; font-size: 1.05rem; color: #111b21;">Select a chat</h3>
-                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px;">
-                                <span id="chatSellerName" style="color: #008069; font-size: 0.8rem; font-weight: 500;">Campus Student</span>
-                                <span id="chatProductBadge" style="display: none; background: var(--primary-light); color: var(--primary); padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 600;"></span>
+                            <h3 id="chatItemTitle" style="margin: 0; font-size: 1.05rem; color: #111b21;">Select a chat
+                            </h3>
+                            <div
+                                style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px;">
+                                <span id="chatSellerName"
+                                    style="color: #008069; font-size: 0.8rem; font-weight: 500;">Campus Student</span>
+                                <span id="chatProductBadge"
+                                    style="display: none; background: var(--primary-light); color: var(--primary); padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 600;"></span>
                             </div>
                         </div>
                     </div>
-                    <div id="chatProductPrice" style="font-weight: 700; color: var(--primary); font-size: 1.1rem; font-variant-numeric: tabular-nums;"></div>
+                    <div id="chatProductPrice"
+                        style="font-weight: 700; color: var(--primary); font-size: 1.1rem; font-variant-numeric: tabular-nums;">
+                    </div>
                 </div>
 
                 <div class="wa-main-messages" id="chatMessages">
                     <div style="margin: auto; text-align: center; color: #667781; max-width: 320px;">
-                        <div style="margin: 0 auto 10px; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: center; color: #008069;">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <div
+                            style="margin: 0 auto 10px; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: center; color: #008069;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                            </svg>
                         </div>
                         <p style="font-size: 0.9rem; line-height: 1.5; color: #54656F;">
                             Pick a conversation on the left or start a new chat to coordinate a campus meetup.
@@ -72,9 +90,14 @@
                 </div>
 
                 <div class="wa-main-input-bar">
-                    <input type="text" id="messageInput" placeholder="Type a message..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+                    <input type="text" id="messageInput" placeholder="Type a message..."
+                        onkeypress="if(event.key==='Enter') sendChatMessage()">
                     <button type="button" class="wa-main-send-btn" onclick="sendChatMessage()" title="Send">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
                     </button>
                 </div>
             </section>
@@ -86,18 +109,22 @@
         <div class="cc-modal-card" style="max-width: 480px; text-align: left;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
                 <h2 style="font-size: 1.25rem; margin: 0; color: #008069;">Start a New Chat</h2>
-                <button type="button" id="closeNewChatBtn" style="font-size: 1.25rem; color: var(--text-muted); padding: 4px 8px;">✕</button>
+                <button type="button" id="closeNewChatBtn"
+                    style="font-size: 1.25rem; color: var(--text-muted); padding: 4px 8px;">✕</button>
             </div>
             <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
                 Enter a student's name or college email to open a direct conversation:
             </p>
             <div style="display: flex; gap: 8px; margin-bottom: 14px;">
-                <input type="text" id="userSearchInput" placeholder="e.g. priya.patel@college.edu" style="flex: 1; padding: 10px 13px; border: 1px solid var(--border-strong); border-radius: 8px; outline: none;">
-                <button type="button" id="searchUsersBtn" class="btn btn-primary" style="background: #008069; border-color: #008069;">Search</button>
+                <input type="text" id="userSearchInput" placeholder="e.g. priya.patel@college.edu"
+                    style="flex: 1; padding: 10px 13px; border: 1px solid var(--border-strong); border-radius: 8px; outline: none;">
+                <button type="button" id="searchUsersBtn" class="btn btn-primary"
+                    style="background: #008069; border-color: #008069;">Search</button>
             </div>
             <div id="searchResultsList" style="max-height: 220px; overflow-y: auto; margin-bottom: 12px;"></div>
             <div style="border-top: 1px solid var(--border-default); padding-top: 14px;">
-                <button type="button" id="directChatByEmailBtn" class="btn btn-outline" style="width: 100%; color: #008069; border-color: #008069;">
+                <button type="button" id="directChatByEmailBtn" class="btn btn-outline"
+                    style="width: 100%; color: #008069; border-color: #008069;">
                     Chat with Entered Email Directly
                 </button>
             </div>
@@ -107,4 +134,5 @@
     <script src="js/app.js"></script>
     <script src="js/messages.js"></script>
 </body>
+
 </html>

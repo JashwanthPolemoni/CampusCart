@@ -38,6 +38,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     document.addEventListener("click", function (e) {
         if (!e.target.closest(".msg-action-btn") && !e.target.closest(".msg-action-menu")) {
             document.querySelectorAll(".msg-action-menu.open").forEach(m => m.classList.remove("open"));
+            document.querySelectorAll(".msg-action-btn.menu-open").forEach(b => b.classList.remove("menu-open"));
         }
     });
 });
@@ -51,8 +52,8 @@ function startPolling() {
         if (document.hidden) return;
         if (!activeThreadId) return;
 
-        // Don't poll while user is editing a message
-        if (document.querySelector(".msg-edit-input")) return;
+        // Don't poll while user is editing a message or has options menu open
+        if (document.querySelector(".msg-edit-input") || document.querySelector(".msg-action-menu.open")) return;
 
         try {
             const res = await fetch(`/api/messages/thread/${activeThreadId}`);
@@ -261,22 +262,31 @@ function renderMessages(thread) {
 
         bubble.innerHTML = `
             ${!isMine ? `<div style="font-size: 0.72rem; font-weight: 700; color: #008069; margin-bottom: 2px;">${escapeHTML(m.senderName || 'Student')}</div>` : ''}
-            <div class="msg-text-content">${escapeHTML(m.text)}</div>
+            <div class="msg-text-content" data-raw-text="${escapeHTML(m.text)}">${escapeHTML(m.text)}</div>
             <div style="font-size: 0.65rem; color: #667781; margin-top: 4px; text-align: right; display: flex; justify-content: flex-end; align-items: center; gap: 4px;">
                 ${editedBadge}
                 <span>${escapeHTML(m.timestamp || '')}</span>
                 ${isMine ? `<span style="color: #53bdeb; font-weight: 700;">✓✓</span>` : ''}
             </div>
             ${isMine ? `
-            <button class="msg-action-btn" title="Message options" onclick="toggleMsgMenu(event, '${msgId}', '${thread.threadId}')">
+            <button type="button" class="msg-action-btn" title="Message options" onclick="toggleMsgMenu(event, '${msgId}', '${thread.threadId}')">
                 ⋯
             </button>
             <div class="msg-action-menu" id="menu-${msgId}">
-                <button onclick="startEditMessage('${msgId}', '${thread.threadId}')">✏️ Edit</button>
-                <button onclick="confirmDeleteMessage('${msgId}', '${thread.threadId}')" style="color:#e53935;">🗑 Delete</button>
+                <button type="button" onclick="startEditMessage('${msgId}', '${thread.threadId}')">✏️ Edit</button>
+                <button type="button" class="delete-btn" onclick="confirmDeleteMessage('${msgId}', '${thread.threadId}')">🗑 Delete</button>
             </div>
             ` : ''}
         `;
+
+        // Right-click support on laptop/desktop to quickly open menu
+        if (isMine) {
+            bubble.oncontextmenu = (e) => {
+                e.preventDefault();
+                toggleMsgMenu(e, msgId, thread.threadId);
+            };
+        }
+
         container.appendChild(bubble);
     });
 
@@ -286,13 +296,27 @@ function renderMessages(thread) {
 // ─── 3-DOT MENU ──────────────────────────────────────────────────────────────
 
 function toggleMsgMenu(e, msgId, threadId) {
-    e.stopPropagation();
+    if (e) {
+        e.stopPropagation();
+        e.preventDefault();
+    }
+    const menu = document.getElementById(`menu-${msgId}`);
+    const isOpen = menu && menu.classList.contains("open");
+
     // Close all other menus first
     document.querySelectorAll(".msg-action-menu.open").forEach(m => {
-        if (m.id !== `menu-${msgId}`) m.classList.remove("open");
+        m.classList.remove("open");
     });
-    const menu = document.getElementById(`menu-${msgId}`);
-    if (menu) menu.classList.toggle("open");
+    document.querySelectorAll(".msg-action-btn.menu-open").forEach(b => {
+        b.classList.remove("menu-open");
+    });
+
+    if (menu && !isOpen) {
+        menu.classList.add("open");
+        const bubble = menu.closest(".chat-bubble");
+        const btn = bubble ? bubble.querySelector(".msg-action-btn") : null;
+        if (btn) btn.classList.add("menu-open");
+    }
 }
 
 // ─── EDIT MESSAGE ─────────────────────────────────────────────────────────────
@@ -305,10 +329,13 @@ function startEditMessage(msgId, threadId) {
     const bubble = document.querySelector(`.chat-bubble[data-msg-id="${msgId}"]`);
     if (!bubble) return;
 
+    // Avoid duplicate edit inputs
+    if (bubble.querySelector(".msg-edit-wrapper")) return;
+
     const textEl = bubble.querySelector(".msg-text-content");
     if (!textEl) return;
 
-    const originalText = textEl.textContent;
+    const originalText = textEl.dataset.rawText || textEl.textContent;
 
     // Replace text with inline editor
     textEl.style.display = "none";
@@ -318,8 +345,8 @@ function startEditMessage(msgId, threadId) {
     editWrapper.innerHTML = `
         <textarea class="msg-edit-input" rows="2">${escapeHTML(originalText)}</textarea>
         <div class="msg-edit-actions">
-            <button class="btn btn-sm" style="background:#e0e0e0;color:#333;" onclick="cancelEditMessage('${msgId}')">Cancel</button>
-            <button class="btn btn-primary btn-sm" onclick="saveEditMessage('${msgId}', '${threadId}')">Save</button>
+            <button type="button" class="btn btn-sm" style="background:#e0e0e0;color:#333;padding:4px 10px;font-size:0.78rem;" onclick="cancelEditMessage('${msgId}')">Cancel</button>
+            <button type="button" class="btn btn-primary btn-sm" style="padding:4px 12px;font-size:0.78rem;" onclick="saveEditMessage('${msgId}', '${threadId}')">Save</button>
         </div>
     `;
     bubble.insertBefore(editWrapper, textEl.nextSibling);
@@ -328,10 +355,13 @@ function startEditMessage(msgId, threadId) {
     if (textarea) {
         textarea.focus();
         textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-        // Allow Ctrl+Enter to save, Escape to cancel
+        // Allow Enter (without Shift) or Ctrl+Enter to save, Escape to cancel
         textarea.addEventListener("keydown", function (e) {
             if (e.key === "Escape") cancelEditMessage(msgId);
-            if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) saveEditMessage(msgId, threadId);
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                saveEditMessage(msgId, threadId);
+            }
         });
     }
 }

@@ -3500,45 +3500,62 @@ p {
    CHAT – MESSAGE ACTION MENU (3-dot / edit / delete)
    ========================================================= */
 
-/* Three-dot trigger button on the message bubble */
+/* Make sure "mine" bubbles have overflow visible for the popup menu and space for the 3-dots */
+.chat-bubble.mine {
+    overflow: visible !important;
+    padding-right: 36px !important;
+}
+
+/* Three-dot trigger button on the message bubble — ALWAYS VISIBLE & REACHABLE */
 .msg-action-btn {
-    display: none;
     position: absolute;
-    top: 4px;
-    right: -28px;
-    background: transparent;
+    top: 5px;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.45);
     border: none;
     cursor: pointer;
-    color: #667781;
-    font-size: 1.1rem;
-    padding: 2px 5px;
-    border-radius: 50%;
+    color: #4b5563;
+    font-size: 1.15rem;
+    font-weight: 700;
+    padding: 0;
+    border-radius: 6px;
     line-height: 1;
-    transition: background 0.15s;
-    z-index: 10;
+    opacity: 0.65;
+    pointer-events: auto;
+    transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+    z-index: 20;
+    user-select: none;
 }
 
-.chat-bubble.mine:hover .msg-action-btn {
-    display: block;
+/* High visibility when hovering bubble or button, or when menu is open */
+.chat-bubble.mine:hover .msg-action-btn,
+.msg-action-btn:hover,
+.msg-action-btn.menu-open {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.95);
+    color: #111827;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 
-.msg-action-btn:hover {
-    background: rgba(0, 0, 0, 0.08);
-}
-
-/* Dropdown menu */
+/* Dropdown menu — anchored directly under the button */
 .msg-action-menu {
     display: none;
     position: absolute;
-    top: 24px;
-    right: -4px;
-    background: #fff;
-    border: 1px solid #e0e0e0;
-    border-radius: 10px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
+    top: 32px;
+    right: 4px;
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
     min-width: 130px;
-    z-index: 100;
+    z-index: 1000;
     overflow: hidden;
+    padding: 4px 0;
 }
 
 .msg-action-menu.open {
@@ -3546,20 +3563,32 @@ p {
 }
 
 .msg-action-menu button {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     width: 100%;
-    padding: 9px 15px;
+    padding: 9px 14px;
     text-align: left;
     background: none;
     border: none;
     cursor: pointer;
-    font-size: 0.85rem;
-    color: #111b21;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: #1f2937;
     transition: background 0.12s;
+    white-space: nowrap;
 }
 
 .msg-action-menu button:hover {
-    background: #f5f5f5;
+    background: #f3f4f6;
+}
+
+.msg-action-menu button.delete-btn {
+    color: #dc2626;
+}
+
+.msg-action-menu button.delete-btn:hover {
+    background: #fee2e2;
 }
 
 /* Inline edit textarea + action row */
@@ -3567,19 +3596,20 @@ p {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    margin-top: 4px;
+    margin-top: 6px;
+    min-width: 200px;
 }
 
 .msg-edit-input {
     width: 100%;
-    padding: 7px 10px;
+    padding: 8px 10px;
     border: 1.5px solid #008069;
     border-radius: 8px;
     font-size: 0.88rem;
     font-family: inherit;
-    resize: none;
+    resize: vertical;
     outline: none;
-    background: #f9fffd;
+    background: #ffffff;
     color: #111b21;
     box-sizing: border-box;
 }
@@ -3588,9 +3618,4 @@ p {
     display: flex;
     gap: 8px;
     justify-content: flex-end;
-}
-
-/* Make sure "mine" bubbles have overflow visible for the popup menu */
-.chat-bubble.mine {
-    overflow: visible !important;
 }
