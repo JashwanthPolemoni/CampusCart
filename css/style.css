@@ -3494,3 +3494,103 @@ p {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* =========================================================
+   CHAT – MESSAGE ACTION MENU (3-dot / edit / delete)
+   ========================================================= */
+
+/* Three-dot trigger button on the message bubble */
+.msg-action-btn {
+    display: none;
+    position: absolute;
+    top: 4px;
+    right: -28px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #667781;
+    font-size: 1.1rem;
+    padding: 2px 5px;
+    border-radius: 50%;
+    line-height: 1;
+    transition: background 0.15s;
+    z-index: 10;
+}
+
+.chat-bubble.mine:hover .msg-action-btn {
+    display: block;
+}
+
+.msg-action-btn:hover {
+    background: rgba(0, 0, 0, 0.08);
+}
+
+/* Dropdown menu */
+.msg-action-menu {
+    display: none;
+    position: absolute;
+    top: 24px;
+    right: -4px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
+    min-width: 130px;
+    z-index: 100;
+    overflow: hidden;
+}
+
+.msg-action-menu.open {
+    display: block;
+}
+
+.msg-action-menu button {
+    display: block;
+    width: 100%;
+    padding: 9px 15px;
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: #111b21;
+    transition: background 0.12s;
+}
+
+.msg-action-menu button:hover {
+    background: #f5f5f5;
+}
+
+/* Inline edit textarea + action row */
+.msg-edit-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.msg-edit-input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1.5px solid #008069;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-family: inherit;
+    resize: none;
+    outline: none;
+    background: #f9fffd;
+    color: #111b21;
+    box-sizing: border-box;
+}
+
+.msg-edit-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+/* Make sure "mine" bubbles have overflow visible for the popup menu */
+.chat-bubble.mine {
+    overflow: visible !important;
+}

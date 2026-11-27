@@ -1,10 +1,12 @@
 /* =========================================================
    CAMPUSCART - REAL PEER-TO-PEER DATABASE CHAT
+   Supports: send, edit, delete message, delete conversation
    ========================================================= */
 
 let activeThreadId = null;
 let currentPollInterval = null;
 let lastRenderedMessageCount = 0;
+let _currentThread = null; // cache the full thread for edit/delete ops
 
 document.addEventListener("DOMContentLoaded", async function () {
     const user = window.CampusCart.getUser();
@@ -31,7 +33,16 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     initNewChatModal();
     startPolling();
+
+    // Close any open message-action menus when clicking elsewhere
+    document.addEventListener("click", function (e) {
+        if (!e.target.closest(".msg-action-btn") && !e.target.closest(".msg-action-menu")) {
+            document.querySelectorAll(".msg-action-menu.open").forEach(m => m.classList.remove("open"));
+        }
+    });
 });
+
+// ─── POLLING ─────────────────────────────────────────────────────────────────
 
 function startPolling() {
     if (currentPollInterval) clearInterval(currentPollInterval);
@@ -40,12 +51,17 @@ function startPolling() {
         if (document.hidden) return;
         if (!activeThreadId) return;
 
+        // Don't poll while user is editing a message
+        if (document.querySelector(".msg-edit-input")) return;
+
         try {
             const res = await fetch(`/api/messages/thread/${activeThreadId}`);
             if (!res.ok) return;
             const data = await res.json();
             if (data.success && data.thread) {
-                if (data.thread.messages.length !== lastRenderedMessageCount) {
+                const msgs = data.thread.messages || [];
+                if (msgs.length !== lastRenderedMessageCount) {
+                    _currentThread = data.thread;
                     renderMessages(data.thread);
                     await renderThreads(false);
                 }
@@ -53,6 +69,8 @@ function startPolling() {
         } catch (e) { }
     }, 3500);
 }
+
+// ─── THREAD LIST ──────────────────────────────────────────────────────────────
 
 async function renderThreads(autoSelectFirst = true) {
     const list = document.getElementById("threadsList");
@@ -158,6 +176,8 @@ function getOtherParticipant(thread, currentUserEmail) {
     }
 }
 
+// ─── SELECT / RENDER THREAD ───────────────────────────────────────────────────
+
 async function selectThread(threadId) {
     activeThreadId = threadId;
     const user = window.CampusCart.getUser();
@@ -169,17 +189,18 @@ async function selectThread(threadId) {
         if (!data.success || !data.thread) return;
 
         const thread = data.thread;
+        _currentThread = thread;
         const other = getOtherParticipant(thread, currentUserEmail);
         const name = other.name || 'Student';
         const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
 
-        const titleEl = document.getElementById("chatItemTitle");
-        const sellerEl = document.getElementById("chatSellerName");
-        const priceEl = document.getElementById("chatProductPrice");
-        const badgeEl = document.getElementById("chatProductBadge");
-        const avatarEl = document.getElementById("mainHeaderAvatar");
+        const titleEl   = document.getElementById("chatItemTitle");
+        const sellerEl  = document.getElementById("chatSellerName");
+        const priceEl   = document.getElementById("chatProductPrice");
+        const badgeEl   = document.getElementById("chatProductBadge");
+        const avatarEl  = document.getElementById("mainHeaderAvatar");
 
-        if (titleEl) titleEl.textContent = name;
+        if (titleEl)  titleEl.textContent = name;
         if (sellerEl) sellerEl.textContent = other.email ? `${other.email}` : 'Campus Student';
         if (avatarEl) avatarEl.textContent = initials;
 
@@ -198,12 +219,17 @@ async function selectThread(threadId) {
             if (priceEl) priceEl.textContent = '';
         }
 
+        // Show "Delete Chat" button in the header
+        renderDeleteChatBtn(threadId);
+
         renderMessages(thread);
         renderThreads(false);
     } catch (e) {
         console.error("Error selecting thread:", e);
     }
 }
+
+// ─── RENDER MESSAGES (with 3-dot action menu) ────────────────────────────────
 
 function renderMessages(thread) {
     const container = document.getElementById("chatMessages");
@@ -222,21 +248,244 @@ function renderMessages(thread) {
 
     thread.messages.forEach(m => {
         const isMine = (m.senderEmail || '').toLowerCase() === currentUserEmail;
+        const msgId  = m._id;
+
         const bubble = document.createElement("div");
         bubble.className = `chat-bubble ${isMine ? 'mine' : 'theirs'}`;
+        bubble.dataset.msgId = msgId;
+        bubble.style.position = "relative";
+
+        const editedBadge = m.edited
+            ? `<span style="font-size:0.6rem; color:#667781; font-style:italic; margin-right:4px;">edited</span>`
+            : '';
+
         bubble.innerHTML = `
             ${!isMine ? `<div style="font-size: 0.72rem; font-weight: 700; color: #008069; margin-bottom: 2px;">${escapeHTML(m.senderName || 'Student')}</div>` : ''}
-            <div>${escapeHTML(m.text)}</div>
+            <div class="msg-text-content">${escapeHTML(m.text)}</div>
             <div style="font-size: 0.65rem; color: #667781; margin-top: 4px; text-align: right; display: flex; justify-content: flex-end; align-items: center; gap: 4px;">
+                ${editedBadge}
                 <span>${escapeHTML(m.timestamp || '')}</span>
                 ${isMine ? `<span style="color: #53bdeb; font-weight: 700;">✓✓</span>` : ''}
             </div>
+            ${isMine ? `
+            <button class="msg-action-btn" title="Message options" onclick="toggleMsgMenu(event, '${msgId}', '${thread.threadId}')">
+                ⋯
+            </button>
+            <div class="msg-action-menu" id="menu-${msgId}">
+                <button onclick="startEditMessage('${msgId}', '${thread.threadId}')">✏️ Edit</button>
+                <button onclick="confirmDeleteMessage('${msgId}', '${thread.threadId}')" style="color:#e53935;">🗑 Delete</button>
+            </div>
+            ` : ''}
         `;
         container.appendChild(bubble);
     });
 
     container.scrollTop = container.scrollHeight;
 }
+
+// ─── 3-DOT MENU ──────────────────────────────────────────────────────────────
+
+function toggleMsgMenu(e, msgId, threadId) {
+    e.stopPropagation();
+    // Close all other menus first
+    document.querySelectorAll(".msg-action-menu.open").forEach(m => {
+        if (m.id !== `menu-${msgId}`) m.classList.remove("open");
+    });
+    const menu = document.getElementById(`menu-${msgId}`);
+    if (menu) menu.classList.toggle("open");
+}
+
+// ─── EDIT MESSAGE ─────────────────────────────────────────────────────────────
+
+function startEditMessage(msgId, threadId) {
+    // Close the action menu
+    const menu = document.getElementById(`menu-${msgId}`);
+    if (menu) menu.classList.remove("open");
+
+    const bubble = document.querySelector(`.chat-bubble[data-msg-id="${msgId}"]`);
+    if (!bubble) return;
+
+    const textEl = bubble.querySelector(".msg-text-content");
+    if (!textEl) return;
+
+    const originalText = textEl.textContent;
+
+    // Replace text with inline editor
+    textEl.style.display = "none";
+
+    const editWrapper = document.createElement("div");
+    editWrapper.className = "msg-edit-wrapper";
+    editWrapper.innerHTML = `
+        <textarea class="msg-edit-input" rows="2">${escapeHTML(originalText)}</textarea>
+        <div class="msg-edit-actions">
+            <button class="btn btn-sm" style="background:#e0e0e0;color:#333;" onclick="cancelEditMessage('${msgId}')">Cancel</button>
+            <button class="btn btn-primary btn-sm" onclick="saveEditMessage('${msgId}', '${threadId}')">Save</button>
+        </div>
+    `;
+    bubble.insertBefore(editWrapper, textEl.nextSibling);
+
+    const textarea = editWrapper.querySelector(".msg-edit-input");
+    if (textarea) {
+        textarea.focus();
+        textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+        // Allow Ctrl+Enter to save, Escape to cancel
+        textarea.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") cancelEditMessage(msgId);
+            if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) saveEditMessage(msgId, threadId);
+        });
+    }
+}
+
+function cancelEditMessage(msgId) {
+    const bubble = document.querySelector(`.chat-bubble[data-msg-id="${msgId}"]`);
+    if (!bubble) return;
+
+    const textEl = bubble.querySelector(".msg-text-content");
+    const wrapper = bubble.querySelector(".msg-edit-wrapper");
+    if (textEl) textEl.style.display = "";
+    if (wrapper) wrapper.remove();
+}
+
+async function saveEditMessage(msgId, threadId) {
+    const bubble = document.querySelector(`.chat-bubble[data-msg-id="${msgId}"]`);
+    if (!bubble) return;
+
+    const textarea = bubble.querySelector(".msg-edit-input");
+    if (!textarea) return;
+
+    const newText = textarea.value.trim();
+    if (!newText) {
+        window.CampusCart.showToast("Message cannot be empty.", "error");
+        return;
+    }
+
+    const saveBtn = bubble.querySelector(".msg-edit-actions .btn-primary");
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Saving…"; }
+
+    const user = window.CampusCart.getUser();
+    try {
+        const res = await fetch(`/api/messages/thread/${threadId}/message/${msgId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ senderEmail: (user.email || '').toLowerCase(), newText })
+        });
+        const data = await res.json();
+
+        if (data.success && data.thread) {
+            _currentThread = data.thread;
+            renderMessages(data.thread);
+            await renderThreads(false);
+            window.CampusCart.showToast("Message updated.", "success");
+        } else {
+            window.CampusCart.showToast(data.error || "Could not edit message.", "error");
+            cancelEditMessage(msgId);
+        }
+    } catch (e) {
+        window.CampusCart.showToast("Network error. Please try again.", "error");
+        cancelEditMessage(msgId);
+    }
+}
+
+// ─── DELETE MESSAGE ───────────────────────────────────────────────────────────
+
+function confirmDeleteMessage(msgId, threadId) {
+    // Close any open menu
+    const menu = document.getElementById(`menu-${msgId}`);
+    if (menu) menu.classList.remove("open");
+
+    showConfirmDialog(
+        "Delete this message?",
+        "This action cannot be undone.",
+        () => deleteMessage(msgId, threadId)
+    );
+}
+
+async function deleteMessage(msgId, threadId) {
+    const user = window.CampusCart.getUser();
+    try {
+        const res = await fetch(`/api/messages/thread/${threadId}/message/${msgId}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ senderEmail: (user.email || '').toLowerCase() })
+        });
+        const data = await res.json();
+
+        if (data.success && data.thread) {
+            _currentThread = data.thread;
+            renderMessages(data.thread);
+            await renderThreads(false);
+            window.CampusCart.showToast("Message deleted.", "info");
+        } else {
+            window.CampusCart.showToast(data.error || "Could not delete message.", "error");
+        }
+    } catch (e) {
+        window.CampusCart.showToast("Network error. Please try again.", "error");
+    }
+}
+
+// ─── DELETE CHAT (for current user only) ─────────────────────────────────────
+
+function renderDeleteChatBtn(threadId) {
+    const header = document.getElementById("chatHeader");
+    if (!header) return;
+
+    // Remove any existing delete-chat btn to avoid duplicates
+    const existing = header.querySelector(".delete-chat-btn");
+    if (existing) existing.remove();
+
+    const btn = document.createElement("button");
+    btn.className = "delete-chat-btn btn btn-sm";
+    btn.title = "Delete this conversation";
+    btn.type = "button";
+    btn.style.cssText = "background:transparent;border:1px solid #e53935;color:#e53935;padding:4px 10px;border-radius:6px;font-size:0.78rem;cursor:pointer;";
+    btn.textContent = "🗑 Delete Chat";
+    btn.onclick = () => confirmDeleteChat(threadId);
+    header.appendChild(btn);
+}
+
+function confirmDeleteChat(threadId) {
+    showConfirmDialog(
+        "Delete this conversation?",
+        "It will be removed from your chat list. The other person's messages won't be affected.",
+        () => deleteChat(threadId)
+    );
+}
+
+async function deleteChat(threadId) {
+    const user = window.CampusCart.getUser();
+    try {
+        const res = await fetch(`/api/messages/thread/${threadId}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: (user.email || '').toLowerCase() })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            window.CampusCart.showToast("Conversation deleted.", "info");
+            activeThreadId = null;
+            _currentThread = null;
+
+            // Reset chat panel
+            const chatMessages = document.getElementById("chatMessages");
+            if (chatMessages) chatMessages.innerHTML = `<div style="margin: auto; text-align: center; color: #667781; max-width: 320px;"><p style="font-size: 0.9rem; color: #54656F;">Select a conversation to start chatting.</p></div>`;
+
+            const titleEl = document.getElementById("chatItemTitle");
+            if (titleEl) titleEl.textContent = "Select a chat";
+
+            const btn = document.querySelector(".delete-chat-btn");
+            if (btn) btn.remove();
+
+            await renderThreads(false);
+        } else {
+            window.CampusCart.showToast(data.error || "Could not delete conversation.", "error");
+        }
+    } catch (e) {
+        window.CampusCart.showToast("Network error. Please try again.", "error");
+    }
+}
+
+// ─── SEND MESSAGE ─────────────────────────────────────────────────────────────
 
 async function sendChatMessage() {
     const input = document.getElementById("messageInput");
@@ -246,12 +495,47 @@ async function sendChatMessage() {
     input.value = "";
     const result = await window.CampusCart.sendMessage(activeThreadId, text);
     if (result && result.thread) {
+        _currentThread = result.thread;
         renderMessages(result.thread);
         renderThreads(false);
     } else {
         window.CampusCart.showToast("Failed to send message. Please try again.", "error");
     }
 }
+
+// ─── CONFIRM DIALOG ──────────────────────────────────────────────────────────
+
+function showConfirmDialog(title, body, onConfirm) {
+    // Remove any existing dialog
+    const existing = document.getElementById("cc-confirm-dialog");
+    if (existing) existing.remove();
+
+    const overlay = document.createElement("div");
+    overlay.id = "cc-confirm-dialog";
+    overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:9999;";
+
+    overlay.innerHTML = `
+        <div style="background:#fff;border-radius:14px;padding:28px 24px;max-width:360px;width:90%;box-shadow:0 8px 40px rgba(0,0,0,0.18);text-align:center;">
+            <h3 style="margin:0 0 8px;font-size:1.1rem;color:#111b21;">${escapeHTML(title)}</h3>
+            <p style="margin:0 0 20px;font-size:0.88rem;color:#667781;line-height:1.5;">${escapeHTML(body)}</p>
+            <div style="display:flex;gap:10px;justify-content:center;">
+                <button id="cc-confirm-cancel" class="btn btn-sm" style="background:#f0f0f0;color:#333;padding:8px 20px;border-radius:8px;">Cancel</button>
+                <button id="cc-confirm-ok" class="btn btn-sm" style="background:#e53935;color:#fff;border:none;padding:8px 20px;border-radius:8px;">Delete</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    overlay.querySelector("#cc-confirm-cancel").onclick = () => overlay.remove();
+    overlay.querySelector("#cc-confirm-ok").onclick = () => {
+        overlay.remove();
+        onConfirm();
+    };
+    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+}
+
+// ─── NEW CHAT MODAL ───────────────────────────────────────────────────────────
 
 function openNewChatModal() {
     const modal = document.getElementById("newChatModal");
@@ -264,20 +548,18 @@ function closeNewChatModal() {
 }
 
 function initNewChatModal() {
-    const openBtn = document.getElementById("openNewChatBtn");
-    const closeBtn = document.getElementById("closeNewChatBtn");
-    const modal = document.getElementById("newChatModal");
+    const openBtn    = document.getElementById("openNewChatBtn");
+    const closeBtn   = document.getElementById("closeNewChatBtn");
+    const modal      = document.getElementById("newChatModal");
     const searchInput = document.getElementById("userSearchInput");
-    const searchBtn = document.getElementById("searchUsersBtn");
-    const directBtn = document.getElementById("directChatByEmailBtn");
+    const searchBtn  = document.getElementById("searchUsersBtn");
+    const directBtn  = document.getElementById("directChatByEmailBtn");
 
-    if (openBtn) openBtn.onclick = openNewChatModal;
+    if (openBtn)  openBtn.onclick  = openNewChatModal;
     if (closeBtn) closeBtn.onclick = closeNewChatModal;
 
     if (modal) {
-        modal.onclick = (e) => {
-            if (e.target === modal) closeNewChatModal();
-        };
+        modal.onclick = (e) => { if (e.target === modal) closeNewChatModal(); };
     }
 
     if (searchBtn && searchInput) {
@@ -356,6 +638,8 @@ async function startChatWithTargetUser(targetEmail, targetName) {
         alert(result?.error || "Could not start chat.");
     }
 }
+
+// ─── UTILITY ──────────────────────────────────────────────────────────────────
 
 function escapeHTML(str) {
     const div = document.createElement("div");

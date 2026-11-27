@@ -13,12 +13,18 @@ router.get('/', async (req, res) => {
         }
 
         // Find threads where user is in participants list or matching legacy userId
+        // Exclude threads the user has soft-deleted for themselves
         const threads = await MessageThread.find({
-            $or: [
-                { participants: email },
-                { buyerEmail: email },
-                { sellerEmail: email },
-                { userId: email }
+            $and: [
+                {
+                    $or: [
+                        { participants: email },
+                        { buyerEmail: email },
+                        { sellerEmail: email },
+                        { userId: email }
+                    ]
+                },
+                { deletedFor: { $ne: email } }
             ]
         }).sort({ updatedAt: -1 });
 
@@ -201,6 +207,118 @@ router.post('/send', async (req, res) => {
         await thread.save();
 
         res.json({ success: true, thread });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// ─── EDIT a message ──────────────────────────────────────────────────────────
+// PATCH /api/messages/thread/:threadId/message/:messageId
+// Body: { senderEmail, newText }
+router.patch('/thread/:threadId/message/:messageId', async (req, res) => {
+    try {
+        const { threadId, messageId } = req.params;
+        const senderEmail = (req.body.senderEmail || '').trim().toLowerCase();
+        const newText = (req.body.newText || '').trim();
+
+        if (!senderEmail) return res.status(400).json({ error: 'senderEmail is required.' });
+        if (!newText)     return res.status(400).json({ error: 'newText cannot be empty.' });
+
+        const thread = await MessageThread.findOne({ threadId });
+        if (!thread) return res.status(404).json({ error: 'Thread not found.' });
+
+        // Verify caller is a participant
+        if (!thread.participants.includes(senderEmail)) {
+            return res.status(403).json({ error: 'You are not a participant in this conversation.' });
+        }
+
+        const msg = thread.messages.id(messageId);
+        if (!msg) return res.status(404).json({ error: 'Message not found.' });
+
+        // Ownership check – only the original sender may edit
+        if ((msg.senderEmail || '').toLowerCase() !== senderEmail) {
+            return res.status(403).json({ error: 'You can only edit your own messages.' });
+        }
+
+        msg.text   = newText;
+        msg.edited = true;
+
+        // Keep lastMessage in sync if this was the last message
+        const lastMsg = thread.messages[thread.messages.length - 1];
+        if (lastMsg && String(lastMsg._id) === messageId) {
+            thread.lastMessage = newText;
+        }
+
+        await thread.save();
+        res.json({ success: true, thread });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// ─── DELETE a single message ──────────────────────────────────────────────────
+// DELETE /api/messages/thread/:threadId/message/:messageId
+// Body: { senderEmail }
+router.delete('/thread/:threadId/message/:messageId', async (req, res) => {
+    try {
+        const { threadId, messageId } = req.params;
+        const senderEmail = (req.body.senderEmail || '').trim().toLowerCase();
+
+        if (!senderEmail) return res.status(400).json({ error: 'senderEmail is required.' });
+
+        const thread = await MessageThread.findOne({ threadId });
+        if (!thread) return res.status(404).json({ error: 'Thread not found.' });
+
+        if (!thread.participants.includes(senderEmail)) {
+            return res.status(403).json({ error: 'You are not a participant in this conversation.' });
+        }
+
+        const msg = thread.messages.id(messageId);
+        if (!msg) return res.status(404).json({ error: 'Message not found.' });
+
+        if ((msg.senderEmail || '').toLowerCase() !== senderEmail) {
+            return res.status(403).json({ error: 'You can only delete your own messages.' });
+        }
+
+        msg.deleteOne();
+
+        // Update lastMessage to the new last message after deletion
+        const remaining = thread.messages;
+        thread.lastMessage = remaining.length > 0 ? remaining[remaining.length - 1].text : '';
+        thread.lastSenderEmail = remaining.length > 0 ? remaining[remaining.length - 1].senderEmail : '';
+
+        await thread.save();
+        res.json({ success: true, thread });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// ─── DELETE (hide) an entire conversation for one user ───────────────────────
+// DELETE /api/messages/thread/:threadId
+// Body: { email }
+router.delete('/thread/:threadId', async (req, res) => {
+    try {
+        const { threadId } = req.params;
+        const email = (req.body.email || '').trim().toLowerCase();
+
+        if (!email) return res.status(400).json({ error: 'email is required.' });
+
+        const thread = await MessageThread.findOne({ threadId });
+        if (!thread) return res.status(404).json({ error: 'Thread not found.' });
+
+        if (!thread.participants.includes(email)) {
+            return res.status(403).json({ error: 'You are not a participant in this conversation.' });
+        }
+
+        // Soft-delete: mark this email as having deleted the thread for themselves.
+        // The other participant's thread remains completely intact.
+        if (!thread.deletedFor.includes(email)) {
+            thread.deletedFor.push(email);
+        }
+
+        await thread.save();
+        res.json({ success: true, message: 'Conversation removed from your chat list.' });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }

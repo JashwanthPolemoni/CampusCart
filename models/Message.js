@@ -4,6 +4,7 @@ const messageItemSchema = new mongoose.Schema({
     senderEmail: { type: String, required: true },
     senderName: { type: String, required: true },
     text: { type: String, required: true },
+    edited: { type: Boolean, default: false },
     timestamp: { type: String, default: () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
 }, { timestamps: true });
 
@@ -25,6 +26,7 @@ const threadSchema = new mongoose.Schema({
     lastMessage: { type: String, default: '' },
     lastSenderEmail: { type: String, default: '' },
     unreadCount: { type: Number, default: 0 },
+    deletedFor: [{ type: String }], // emails of users who "deleted" this thread for themselves
     messages: [messageItemSchema]
 }, { timestamps: true });
 
